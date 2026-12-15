@@ -1,3 +1,7 @@
+// ========================================
+// TYPES.TS | Appens egna typer
+// ========================================
+
 // Appens egna typer. Det här är appens språk.
 //
 // Börja här. Innan du skriver någon annan kod: vilka saker finns i din app, och vad vet appen om dem?
@@ -23,14 +27,63 @@
 // Det tar bara med id och titel. Följ ListItem genom parse.ts, main.ts och render.ts,
 // och byt sedan ut exemplet mot dina egna typer.
 
+// #1 ListItem
+// Definierar hur ett enskilt objekt i listan ska se ut.
+// Objektet måste innehålla ett id (number) och en title (string).
+// Export gör att jag kan använda typen i andra filer.
+// Ska senare ersättas med mina egna typer.
 // En rad i listan.
 export type ListItem = {
   id: number;
   title: string;
 };
 
+// #2 ParsedList
+// Beskriver vad parseList() returnerar efter valideringen.
+// items innehåller godkända objekt av typen ListItem.
+// skipped innehåller antalet överhoppade objekt.
 // Det gränsen lämnar tillbaka: raderna som gick att använda, och hur många som inte gick.
 export type ParsedList = {
   items: ListItem[];
   skipped: number;
 };
+
+// ---------- Att tänka på för Hinner jag? ----------
+
+// SL:s API innehåller bland annat scheduled, expected och state.
+// Min app behöver veta om en avgång är i tid, försenad
+// eller inställd.
+//
+// Frågor jag behöver fundera på:
+// - Vilken information behöver jag om en avgång?
+// - Vilken information behöver jag om en sparad hållplats?
+// - Vilka lägen kan appen befinna sig i?
+// - Hur representerar jag Hinner, Spring och Missar?
+// - Vad behöver jag spara i localStorage?
+
+// ========================================
+// ---------- Begrepp & syntax ----------
+// type        = Definierar typer för objekt, unions m.m.
+// interface   = Beskriver främst strukturen hos objekt.
+// export      = Gör typen tillgänglig för andra filer.
+// import type = Importerar enbart typdefinitioner.
+// string      = Text.
+// number      = Tal.
+// boolean     = true eller false.
+// []          = Array av en viss typ.
+// ListItem[]  = Array med objekt av typen ListItem.
+// :           = Anger en typ i detta sammanhang.
+// |           = Union type, flera möjliga typer.
+// &           = Intersection, kombinerar flera typer.
+// ?           = Egenskapen är valfri.
+// readonly    = Egenskapen får inte tilldelas ett nytt värde.
+// extends     = Utökar en befintlig typ eller interface.
+//
+// Type vs Interface:
+// Båda kan beskriva objekt, men type är mer flexibelt.
+// type stödjer unions, medan interface kan utökas
+// genom flera deklarationer med samma namn.
+//
+// TypeScript-typer försvinner när koden kompileras till JavaScript.
+// Därför behöver jag fortfarande validera extern data i parse.ts.
+// ========================================
