@@ -1,12 +1,22 @@
+// ========================================
+// RENDER.TS | Visa data i gränssnittet
+// ========================================
+
 // Gör om appens typer till element på sidan. Inget här hämtar, kontrollerar eller bestämmer. Det ritar bara.
 //
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
+// #1 Importera typer
 import type { ListItem } from "./types";
 
 // ---------- Exemplet ----------
 
+// #2 Skapa ett HTML-element
+// item (parameter) är ett validerat objekt av typen ListItem.
+// index (parameter) är objektets position i arrayen.
+// HTMLLIElement är returtypen, alltså ett HTML-listelement (li).
+// Behöver inte exporteras eftersom funktionen bara används här.
 function itemToElement(item: ListItem, index: number): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
@@ -26,6 +36,11 @@ function itemToElement(item: ListItem, index: number): HTMLLIElement {
   return li;
 }
 
+// #3 Rendera hela listan
+// listEl (parameter) är HTML-elementet där listan ska visas.
+// items (parameter) är en array med validerade ListItem-objekt.
+// void eftersom funktionen uppdaterar DOM utan att returnera ett värde.
+// Anropas från render() i main.ts.
 export function renderList(listEl: HTMLElement, items: ListItem[]): void {
   if (items.length === 0) {
     const empty = document.createElement("li");
@@ -37,3 +52,28 @@ export function renderList(listEl: HTMLElement, items: ListItem[]): void {
 
   listEl.replaceChildren(...items.map(itemToElement));
 }
+
+// ========================================
+// ---------- Funktionernas ansvar ----------
+// itemToElement() = Skapar ett HTML-element från ett objekt.
+// renderList()    = Renderar hela listan i DOM.
+
+// ---------- Begrepp & syntax ----------
+// HTMLLIElement   = Typ för ett HTML-listelement (li).
+// HTMLElement     = Typ för ett HTML-element.
+// createElement() = Skapar ett nytt HTML-element.
+// className       = Läser eller ändrar elementets CSS-klasser.
+// setProperty()   = Ändrar en CSS-egenskap.
+// textContent     = Läser eller ändrar text utan att tolka HTML.
+// innerHTML       = Läser eller ändrar innehåll som HTML.
+// append()        = Lägger till innehåll i ett element.
+// replaceChildren() = Ersätter elementets befintliga innehåll.
+// .map()          = Skapar en ny array med omvandlade värden.
+// ...             = Spread operator, sprider ut värden.
+// .length         = Antalet element i en array.
+// ===             = Strikt jämförelse av värde och typ.
+// index           = Position i en array, börjar på 0.
+// String()        = Omvandlar ett värde till en sträng.
+// return          = Avslutar funktionen, kan returnera ett värde.
+// void            = Inget användbart returvärde.
+// ========================================
