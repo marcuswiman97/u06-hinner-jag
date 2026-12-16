@@ -8,7 +8,8 @@
 // för gränsen har redan lovat det.
 
 // #1 Importera typer
-import type { ListItem } from "./types";
+//Byter ut ListItem mot Departures
+import type { Departures } from "./types";
 
 // ---------- Exemplet ----------
 
@@ -17,7 +18,8 @@ import type { ListItem } from "./types";
 // index (parameter) är objektets position i arrayen.
 // HTMLLIElement är returtypen, alltså ett HTML-listelement (li).
 // Behöver inte exporteras eftersom funktionen bara används här.
-function itemToElement(item: ListItem, index: number): HTMLLIElement {
+//Byter ut ListItem mot Departures
+function itemToElement(item: Departures, index: number): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
   // --i är radens plats i listan. style.css använder den för att låta raderna glida in en i taget.
@@ -26,12 +28,12 @@ function itemToElement(item: ListItem, index: number): HTMLLIElement {
   const body = document.createElement("div");
   body.className = "event__body";
 
-  const title = document.createElement("h2");
-  title.className = "event__title";
+  const destination = document.createElement("h2");
+  destination.className = "event_title";
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
-  title.textContent = item.title;
+  destination.textContent = item.destination;
 
-  body.append(title);
+  body.append(destination);
   li.append(body);
   return li;
 }
@@ -41,7 +43,8 @@ function itemToElement(item: ListItem, index: number): HTMLLIElement {
 // items (parameter) är en array med validerade ListItem-objekt.
 // void eftersom funktionen uppdaterar DOM utan att returnera ett värde.
 // Anropas från render() i main.ts.
-export function renderList(listEl: HTMLElement, items: ListItem[]): void {
+//Byter ut ListItem mot Departures
+export function renderList(listEl: HTMLElement, items: Departures[]): void {
   if (items.length === 0) {
     const empty = document.createElement("li");
     empty.className = "events__empty";

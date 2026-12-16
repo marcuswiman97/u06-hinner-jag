@@ -19,7 +19,8 @@
 // och behöver därför inte kontrollera något en gång till.
 
 // import type importerar endast typdefinitioner.
-import type { ListItem, ParsedList } from "./types";
+//byter ut ListItem mot Departures
+import type { Departures, ParsedList } from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -44,17 +45,20 @@ export function parseList(data: unknown): ParsedList {
   if (typeof data !== "object" || data === null) {
     throw new Error("datan är inte ett objekt");
   }
-  // Kontrollerar att events finns och är en array.
-  if (!("events" in data) || !Array.isArray(data.events)) {
-    throw new Error("datan innehåller ingen lista med evenemang");
+  // Kontrollerar att departures finns och är en array.
+  //Byter ut events mot departures
+  if (!("departures" in data) || !Array.isArray(data.departures)) {
+    throw new Error("datan innehåller ingen lista med avgångar");
   }
 
   // Array.isArray säger bara att det är en lista, inte vad som ligger i den.
   // Jag vet att det är en array, men inte vad den innehåller.
-  const rawItems: unknown[] = data.events;
+  //Byter ut events mot departures
+  const rawItems: unknown[] = data.departures;
 
   // Här samlar jag godkända objekt.
-  const items: ListItem[] = [];
+  //Byter ut ListItem mot departures
+  const items: Departures[] = [];
   // Räknar antalet objekt som inte klarar valideringen.
   let skipped = 0;
 
@@ -78,14 +82,24 @@ export function parseList(data: unknown): ParsedList {
 // Narrowing innebär att jag stegvis begränsar möjliga typer.
 // Behöver inte exporteras eftersom den bara används här.
 // Kontrollerar en rad och översätter den. Lämnar tillbaka null om raden inte går att använda.
-function parseItem(raw: unknown): ListItem | null {
+//Byter ut ListItem mot departures
+function parseItem(raw: unknown): Departures | null {
   if (typeof raw !== "object" || raw === null) return null;
-  if (!("id" in raw) || typeof raw.id !== "number") return null;
-  if (!("title" in raw) || typeof raw.title !== "string") return null;
+  if (!("line" in raw) || typeof raw.line !== "object" || raw.line === null)
+    return null;
+  if (!("designation" in raw.line) || typeof raw.line.designation !== "string")
+    return null;
+  if (!("destination" in raw) || typeof raw.destination !== "string")
+    return null;
+  if (!("display" in raw) || typeof raw.display !== "string") return null;
 
   // Skapar ett nytt objekt med bara de fält appen behöver.
   // Bara det appen använder följer med in. Resten av datan stannar utanför.
-  return { id: raw.id, title: raw.title };
+  return {
+    line: raw.line.designation,
+    destination: raw.destination,
+    display: raw.display,
+  };
 }
 
 // ========================================

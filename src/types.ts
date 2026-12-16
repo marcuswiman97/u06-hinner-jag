@@ -33,9 +33,15 @@
 // Export gör att jag kan använda typen i andra filer.
 // Ska senare ersättas med mina egna typer.
 // En rad i listan.
-export type ListItem = {
-  id: number;
-  title: string;
+//Visa nästa avgångar för en sparad hållplats: linje, destination och tid.
+// export type ListItem = {
+//   id: number;
+//   title: string;
+// };
+export type Departures = {
+  line: string; // "linje" (hämtas från SL:s line.designation)
+  destination: string; // "destination" (hämtas från SL:s destination)
+  display: string; // "tid" (hämtas från SL:s display, t.ex. "17:49" eller "4 min")
 };
 
 // #2 ParsedList
@@ -44,7 +50,7 @@ export type ListItem = {
 // skipped innehåller antalet överhoppade objekt.
 // Det gränsen lämnar tillbaka: raderna som gick att använda, och hur många som inte gick.
 export type ParsedList = {
-  items: ListItem[];
+  items: Departures[];
   skipped: number;
 };
 
