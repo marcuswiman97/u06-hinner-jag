@@ -1,3 +1,47 @@
+# Hinner jag?
+
+## Om appen
+
+En pendlarapp byggd i TypeScript utan ramverk som hämtar avgångar från SL och räknar ut om jag hinner med utifrån min gångtid till hållplatsen.
+
+**Publicerad app:** Länk kommer snart
+
+**Kör lokalt:**
+
+```bash
+npm install
+npm run dev
+```
+
+## Plan
+
+1. **Inspektera API-svaret och skapa egna typer** – Hämta avgångar med `?source=sl` och definiera typer i `src/types.ts`.
+2. **Uppdatera gränsen i `src/parse.ts`** – Kontrollera datan från SL och översätta den till appens egna typer.
+3. **Visa avgångar på sidan** – Rita ut linje, destination, tid och eventuella förseningar i `src/render.ts`.
+4. **Söka och spara hållplatser** – Kunna söka hållplatser via `sites.json` och spara hållplats + gångtid i `localStorage`.
+5. **Räkna ut om jag hinner** – Jämföra avgångstid, nuvarande tid och gångtid för att visa Hinner, Spring eller Missar.
+6. **Publicera appen** – Lägga ut sidan på nätet.
+
+## Typerna i min app
+
+### Datans väg
+
+Kommer snart.
+
+### De sju delarna
+
+Kommer snart.
+
+### tsconfig.json
+
+Kommer snart.
+
+## Reflektion
+
+- **Bugg som TypeScript hittade:** Kommer snart.
+- **Bugg jag hittade med DevTools:** Kommer snart.
+- **Vad jag skulle göra annorlunda nästa gång:** Kommer snart.
+
 # U06 – startrepo
 
 Startpunkten för den individuella uppgiften u06: en egen app i TypeScript utan ramverk.
@@ -18,11 +62,11 @@ Startpunkten för den individuella uppgiften u06: en egen app i TypeScript utan 
 
 3. Öppna adressen som skrivs ut och tryck på knappen. Du ser en lista med titlar.
 
-| Kommando | Vad det gör |
-|---|---|
-| `npm run dev` | Startar appen med Vite. |
+| Kommando        | Vad det gör                                                                    |
+| --------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`   | Startar appen med Vite.                                                        |
 | `npm run check` | Kör typkontrollen (`tsc`) och ESLint. Ska gå igenom utan fel när du lämnar in. |
-| `npm run build` | Bygger appen till `dist/`. Det är den mappen du publicerar. |
+| `npm run build` | Bygger appen till `dist/`. Det är den mappen du publicerar.                    |
 
 ## Vad du har fått
 
@@ -53,26 +97,26 @@ unknown                    kontrollerar               litar på typerna i types.
 
 Exemplet går genom fem filer. Läs dem i den här ordningen, och följ typen `ListItem` hela vägen:
 
-| Steg | Fil | Vad som händer |
-|---|---|---|
-| 1 | `src/api.ts` | Hämtar datan och lämnar tillbaka `unknown`. |
-| 2 | `src/parse.ts` | Gränsen. Kontrollerar datan och bygger en `ListItem` av varje rad som går att använda. |
-| 3 | `src/types.ts` | Här står `ListItem`: ett id och en titel. Här står också frågor att börja med. |
-| 4 | `src/main.ts` | `load()` gör hela vägen på tre rader och sparar resultatet i `state`. |
-| 5 | `src/render.ts` | Ritar listan av `ListItem`. Den kontrollerar ingenting, för gränsen har redan gjort det. |
+| Steg | Fil             | Vad som händer                                                                           |
+| ---- | --------------- | ---------------------------------------------------------------------------------------- |
+| 1    | `src/api.ts`    | Hämtar datan och lämnar tillbaka `unknown`.                                              |
+| 2    | `src/parse.ts`  | Gränsen. Kontrollerar datan och bygger en `ListItem` av varje rad som går att använda.   |
+| 3    | `src/types.ts`  | Här står `ListItem`: ett id och en titel. Här står också frågor att börja med.           |
+| 4    | `src/main.ts`   | `load()` gör hela vägen på tre rader och sparar resultatet i `state`.                    |
+| 5    | `src/render.ts` | Ritar listan av `ListItem`. Den kontrollerar ingenting, för gränsen har redan gjort det. |
 
 Prova sedan att lägga till ett fält i `ListItem`, till exempel `place`, och kör `npm run check`. Kompilatorn pekar på gränsen, för där byggs raden. Rätta felet, och rita fältet i `render.ts`. Så arbetar du genom hela uppgiften.
 
 ### Övriga filer
 
-| Fil | Vad den är till för |
-|---|---|
-| `src/style.css` | Layout och färger från workshopen. |
-| `index.html` | Sidan. |
-| `public/data/` | Datan som följer med: evenemang och SL:s hållplatser. |
-| `tsconfig.json` | Inställningarna för TypeScript. `strict` är påslaget. |
-| `eslint.config.js` | ESLint för TypeScript. |
-| `docs/uppgift.md` | Uppgiften. |
+| Fil                | Vad den är till för                                   |
+| ------------------ | ----------------------------------------------------- |
+| `src/style.css`    | Layout och färger från workshopen.                    |
+| `index.html`       | Sidan.                                                |
+| `public/data/`     | Datan som följer med: evenemang och SL:s hållplatser. |
+| `tsconfig.json`    | Inställningarna för TypeScript. `strict` är påslaget. |
+| `eslint.config.js` | ESLint för TypeScript.                                |
+| `docs/uppgift.md`  | Uppgiften.                                            |
 
 Du får ändra, flytta och ta bort allt, även exemplet. Det som redan står i startrepot räknas inte när uppgiften bedöms, så typerna, kontrollerna och det generiska ska vara dina egna.
 
@@ -95,11 +139,11 @@ Du får ändra, flytta och ta bort allt, även exemplet. Det som redan står i s
 }
 ```
 
-| Fält | Bra att veta |
-|---|---|
+| Fält       | Bra att veta                                  |
+| ---------- | --------------------------------------------- |
 | `category` | En av `Musik`, `Mat`, `Sport` eller `Kultur`. |
-| `price` | Pris i kronor. `0` betyder gratis. |
-| `end` | `null` för evenemang utan sluttid. |
+| `price`    | Pris i kronor. `0` betyder gratis.            |
+| `end`      | `null` för evenemang utan sluttid.            |
 
 ### Hinner jag?: avgångar från SL
 
@@ -123,14 +167,14 @@ Titta på svaret i Network-fliken i DevTools innan du skriver dina typer, och l�
 
 Lägg till i adressfältet. Lägena kan kombineras, till exempel `?source=sl&latency=0`.
 
-| Adress | Vad händer |
-|---|---|
-| `/` | Laddar `events.json`, med 800 ms låtsad väntan. |
-| `?source=trasig` | Laddar evenemang där flera är trasiga. Exemplet hoppar över tre av nio och säger det. Vad gör din kontroll? |
-| `?source=sl` | Hämtar riktiga avgångar från SL, för hållplats 1002. Exemplets gräns säger nej, för den känner bara igen evenemang. Väljer du Hinner jag? är det ditt första steg. |
-| `?source=sl&site=9192` | Samma, men för en annan hållplats. Id:n finns i `sites.json`. |
-| `?source=broken` | Hämtar en fil som inte finns, så att du kan testa felläget. |
-| `?latency=3000` | Väntar 3 sekunder, så att du hinner se laddningsläget. |
+| Adress                 | Vad händer                                                                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                    | Laddar `events.json`, med 800 ms låtsad väntan.                                                                                                                    |
+| `?source=trasig`       | Laddar evenemang där flera är trasiga. Exemplet hoppar över tre av nio och säger det. Vad gör din kontroll?                                                        |
+| `?source=sl`           | Hämtar riktiga avgångar från SL, för hållplats 1002. Exemplets gräns säger nej, för den känner bara igen evenemang. Väljer du Hinner jag? är det ditt första steg. |
+| `?source=sl&site=9192` | Samma, men för en annan hållplats. Id:n finns i `sites.json`.                                                                                                      |
+| `?source=broken`       | Hämtar en fil som inte finns, så att du kan testa felläget.                                                                                                        |
+| `?latency=3000`        | Väntar 3 sekunder, så att du hinner se laddningsläget.                                                                                                             |
 
 ## Färdig CSS
 
