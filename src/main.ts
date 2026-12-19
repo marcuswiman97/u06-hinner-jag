@@ -12,8 +12,8 @@ import { parseList } from "./parse";
 import { renderList } from "./render";
 
 // Importerar enbart typdefinitionen ListItem.
-//Bytte ut ListItem mot Departures
-import type { Departures } from "./types";
+//Bytte ut ListItem mot Departure
+import type { Departure } from "./types";
 import "./style.css";
 
 // #2 Läs URL-parametrar
@@ -54,7 +54,7 @@ const el = {
 // #6 Definiera appens state
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: Departures[]; skipped: number } = {
+const state: { items: Departure[]; skipped: number } = {
   items: [],
   skipped: 0,
 };

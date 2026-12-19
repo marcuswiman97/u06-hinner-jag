@@ -8,8 +8,8 @@
 // för gränsen har redan lovat det.
 
 // #1 Importera typer
-//Byter ut ListItem mot Departures
-import type { Departures } from "./types";
+//Byter ut ListItem mot Departure
+import type { Departure } from "./types";
 
 // ---------- Exemplet ----------
 
@@ -18,8 +18,8 @@ import type { Departures } from "./types";
 // index (parameter) är objektets position i arrayen.
 // HTMLLIElement är returtypen, alltså ett HTML-listelement (li).
 // Behöver inte exporteras eftersom funktionen bara används här.
-//Byter ut ListItem mot Departures
-function itemToElement(item: Departures, index: number): HTMLLIElement {
+//Byter ut ListItem mot Departure
+function itemToElement(item: Departure, index: number): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
   // --i är radens plats i listan. style.css använder den för att låta raderna glida in en i taget.
@@ -43,8 +43,8 @@ function itemToElement(item: Departures, index: number): HTMLLIElement {
 // items (parameter) är en array med validerade ListItem-objekt.
 // void eftersom funktionen uppdaterar DOM utan att returnera ett värde.
 // Anropas från render() i main.ts.
-//Byter ut ListItem mot Departures
-export function renderList(listEl: HTMLElement, items: Departures[]): void {
+//Byter ut ListItem mot Departure
+export function renderList(listEl: HTMLElement, items: Departure[]): void {
   if (items.length === 0) {
     const empty = document.createElement("li");
     empty.className = "events__empty";

@@ -1,0 +1,9 @@
+{
+  "departures": [
+    {
+      "line": { "designation": "14" },
+      "destination": "Mörby Centrum",
+      "display": "4 min"
+    }
+  ]
+}
