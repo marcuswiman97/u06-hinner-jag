@@ -1,37 +1,92 @@
+<!-- // ========================================
+// Index.html | Metro design
+// ======================================== -->
+
 <!DOCTYPE html>
 <html lang="sv">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hinner jag? – Avgångar i realtid</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+    />
+    <title>Metro · Hinner jag? – Avgångar i Stockholm</title>
   </head>
   <body>
-    <main class="app">
-      <header class="app__header">
-        <div>
-          <h1 class="app__title">Pendla i Stockholm</h1>
-          <p class="app__subtitle">
-            Se nästa avgångar från din hållplats och räkna ut om du hinner i
-            tid.
-          </p>
-        </div>
-        <button
-          class="load-button"
-          id="load-button"
-          type="button"
-          data-state="idle"
-        >
-          <span class="load-button__icon" aria-hidden="true"></span>
+    <header>
+      <h1 class="brand">
+        <svg viewBox="0 0 76 54" aria-hidden="true">
+          <path stroke="#319b79" d="M30 11 48 41" />
+          <path d="M11 43 30 11M48 41 65 11" />
+        </svg>
+        <span>Metro<i>Hinner jag?</i></span>
+      </h1>
+    </header>
+
+    <main>
+      <section>
+        <h2>Mina hållplatser <small>Exempel</small></h2>
+        <ul id="saved-stops" aria-label="Exempel på sparade hållplatser">
+          <li aria-current="true">T-Centralen <small>5 min gångtid</small></li>
+          <li>Odenplan <small>8 min gångtid</small></li>
+        </ul>
+
+        <!-- Kopplas senare till sites.json och localStorage. -->
+        <form id="stop-form">
+          <label for="search">Sök hållplats</label>
+          <input
+            type="search"
+            id="search"
+            list="suggestions"
+            placeholder="Hållplatsens namn"
+            required
+          />
+          <datalist id="suggestions">
+            <option value="Slussen"></option>
+            <option value="Skanstull"></option>
+            <option value="Stadshagen"></option>
+            <option value="Stockholm södra"></option>
+            <option value="Gullmarsplan"></option>
+          </datalist>
+
+          <label for="minutes">Gångtid i minuter</label>
+          <select id="minutes" name="minutes" required>
+            <option value="">Välj gångtid</option>
+            <option value="1">1 min</option>
+            <option value="2">2 min</option>
+            <option value="3">3 min</option>
+            <option value="4">4 min</option>
+            <option value="5">5 min</option>
+            <option value="6">6 min</option>
+            <option value="7">7 min</option>
+            <option value="8">8 min</option>
+            <option value="9">9 min</option>
+            <option value="10">10 min</option>
+            <option value="11">11 min</option>
+            <option value="12">12 min</option>
+            <option value="13">13 min</option>
+            <option value="14">14 min</option>
+            <option value="15">15 min</option>
+            <option value="20">20 min</option>
+            <option value="25">25 min</option>
+            <option value="30">30 min</option>
+          </select>
+
+          <button type="submit" disabled>Spara hållplats</button>
+          <p>Sparande är ännu inte tillgängligt.</p>
+        </form>
+      </section>
+
+      <section>
+        <h2>Avgångar</h2>
+        <button id="load-button" type="button" data-state="idle">
           <span class="load-button__label">Hämta avgångar</span>
         </button>
-      </header>
-
-      <p class="status" id="status" role="status" aria-live="polite">
-        Tryck på knappen för att ladda data.
-      </p>
-
-      <!-- render.ts ritar listan här. Klasserna .events och .event finns i style.css. -->
-      <ul class="events" id="list" aria-label="Lista"></ul>
+        <p id="status" role="status"></p>
+        <!-- Avgångarna skapas dynamiskt i render.ts. -->
+        <ul id="list" aria-label="Avgångar"></ul>
+      </section>
     </main>
 
     <script type="module" src="/src/main.ts"></script>

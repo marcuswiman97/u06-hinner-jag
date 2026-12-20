@@ -17,19 +17,23 @@
 // ?site=1002 väljer Centralen som hållplats.
 export function urlFor(source: string | null, site: string): string {
   switch (source) {
-    case "sl":
+    case "test":
       // Riktiga avgångar från SL. Byt hållplats med ?site=
-      return `https://transport.integration.sl.se/v1/sites/${encodeURIComponent(
-        site
-      )}/departures`;
+      return "/data/sl-test.json";
+
     case "trasig":
-      // Samma evenemang, men några av dem är trasiga. Bra för att testa din kontroll.
-      return "/data/events-trasig.json";
+      // Samma avgångar, men några av dem är trasiga. Bra för att testa din kontroll.
+      return "/data/sl-trasig.json";
+
     case "broken":
       // En fil som inte finns. Bra för att testa felläget.
       return "/data/finns-inte.json";
+
+    case "sl":
     default:
-      return "/data/events.json";
+      return `https://transport.integration.sl.se/v1/sites/${encodeURIComponent(
+        site
+      )}/departures`;
   }
 }
 

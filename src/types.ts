@@ -38,7 +38,7 @@
 //   id: number;
 //   title: string;
 // };
-export type Departures = {
+export type Departure = {
   line: string; // "linje" (hämtas från SL:s line.designation)
   destination: string; // "destination" (hämtas från SL:s destination)
   display: string; // "tid" (hämtas från SL:s display, t.ex. "17:49" eller "4 min")
@@ -46,11 +46,11 @@ export type Departures = {
 
 // #2 ParsedList
 // Beskriver vad parseList() returnerar efter valideringen.
-// items innehåller godkända objekt av typen ListItem.
+// items innehåller godkända objekt av typen Departure.
 // skipped innehåller antalet överhoppade objekt.
 // Det gränsen lämnar tillbaka: raderna som gick att använda, och hur många som inte gick.
 export type ParsedList = {
-  items: Departures[];
+  items: Departure[];
   skipped: number;
 };
 

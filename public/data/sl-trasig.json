@@ -1,0 +1,9 @@
+{
+  "departures": [
+    {
+      "line": { "designation": "14" },
+      "destination": null,
+      "display": "4 min"
+    }
+  ]
+}

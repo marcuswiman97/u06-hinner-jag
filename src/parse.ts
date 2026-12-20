@@ -19,8 +19,8 @@
 // och behöver därför inte kontrollera något en gång till.
 
 // import type importerar endast typdefinitioner.
-//byter ut ListItem mot Departures
-import type { Departures, ParsedList } from "./types";
+//byter ut ListItem mot Departure
+import type { Departure, ParsedList } from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -58,7 +58,7 @@ export function parseList(data: unknown): ParsedList {
 
   // Här samlar jag godkända objekt.
   //Byter ut ListItem mot departures
-  const items: Departures[] = [];
+  const items: Departure[] = [];
   // Räknar antalet objekt som inte klarar valideringen.
   let skipped = 0;
 
@@ -83,7 +83,7 @@ export function parseList(data: unknown): ParsedList {
 // Behöver inte exporteras eftersom den bara används här.
 // Kontrollerar en rad och översätter den. Lämnar tillbaka null om raden inte går att använda.
 //Byter ut ListItem mot departures
-function parseItem(raw: unknown): Departures | null {
+function parseItem(raw: unknown): Departure | null {
   if (typeof raw !== "object" || raw === null) return null;
   if (!("line" in raw) || typeof raw.line !== "object" || raw.line === null)
     return null;

@@ -11,9 +11,8 @@ import { fetchJson, urlFor } from "./api";
 import { parseList } from "./parse";
 import { renderList } from "./render";
 
-// Importerar enbart typdefinitionen ListItem.
-//Bytte ut ListItem mot Departures
-import type { Departures } from "./types";
+// Importerar enbart typdefinitionen Departure.
+import type { Departure } from "./types";
 import "./style.css";
 
 // #2 Läs URL-parametrar
@@ -54,8 +53,8 @@ const el = {
 // #6 Definiera appens state
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: Departures[]; skipped: number } = {
-  items: [],
+const state: { departures: Departure[]; skipped: number } = {
+  departures: [],
   skipped: 0,
 };
 
@@ -64,11 +63,11 @@ const state: { items: Departures[]; skipped: number } = {
 // #7 Rendera appens innehåll
 // Ritar det som finns i state just nu.
 function render(): void {
-  renderList(el.list, state.items);
+  renderList(el.list, state.departures);
 
   const skipped =
     state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
-  el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
+  el.status.textContent = `Visar ${state.departures.length} avgångar.${skipped}`;
 }
 
 // #8 Definiera knappens tillstånd
@@ -106,7 +105,7 @@ async function load(): Promise<void> {
   try {
     const data = await fetchJson(url, latency); // utifrån: unknown
     const parsed = parseList(data); // gränsen: unknown in, appens typer ut
-    state.items = parsed.items; // appen: härifrån litar vi på typerna
+    state.departures = parsed.items; // appen: härifrån litar vi på typerna
     state.skipped = parsed.skipped;
 
     render();

@@ -8,8 +8,8 @@
 // för gränsen har redan lovat det.
 
 // #1 Importera typer
-//Byter ut ListItem mot Departures
-import type { Departures } from "./types";
+//Byter ut ListItem mot Departure
+import type { Departure } from "./types";
 
 // ---------- Exemplet ----------
 
@@ -18,23 +18,24 @@ import type { Departures } from "./types";
 // index (parameter) är objektets position i arrayen.
 // HTMLLIElement är returtypen, alltså ett HTML-listelement (li).
 // Behöver inte exporteras eftersom funktionen bara används här.
-//Byter ut ListItem mot Departures
-function itemToElement(item: Departures, index: number): HTMLLIElement {
+//Byter ut ListItem mot Departure
+function departureToElement(departure: Departure): HTMLLIElement {
   const li = document.createElement("li");
-  li.className = "event";
-  // --i är radens plats i listan. style.css använder den för att låta raderna glida in en i taget.
-  li.style.setProperty("--i", String(index));
+  li.className = "departure";
 
-  const body = document.createElement("div");
-  body.className = "event__body";
+  const line = document.createElement("span");
+  line.className = "line";
+  //Ta linjenumret från avgångsobjektet departure och placera det som text i HTML-elementet line.
+  line.textContent = departure.line;
 
-  const destination = document.createElement("h2");
-  destination.className = "event_title";
+  const destination = document.createElement("strong");
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
-  destination.textContent = item.destination;
+  destination.textContent = departure.destination;
 
-  body.append(destination);
-  li.append(body);
+  const display = document.createElement("div");
+  display.textContent = departure.display;
+
+  li.append(line, destination, display);
   return li;
 }
 
@@ -43,9 +44,9 @@ function itemToElement(item: Departures, index: number): HTMLLIElement {
 // items (parameter) är en array med validerade ListItem-objekt.
 // void eftersom funktionen uppdaterar DOM utan att returnera ett värde.
 // Anropas från render() i main.ts.
-//Byter ut ListItem mot Departures
-export function renderList(listEl: HTMLElement, items: Departures[]): void {
-  if (items.length === 0) {
+//Byter ut ListItem mot Departure
+export function renderList(listEl: HTMLElement, departures: Departure[]): void {
+  if (departures.length === 0) {
     const empty = document.createElement("li");
     empty.className = "events__empty";
     empty.textContent = "Inget att visa.";
@@ -53,7 +54,7 @@ export function renderList(listEl: HTMLElement, items: Departures[]): void {
     return;
   }
 
-  listEl.replaceChildren(...items.map(itemToElement));
+  listEl.replaceChildren(...departures.map(departureToElement));
 }
 
 // ========================================
