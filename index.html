@@ -1,9 +1,16 @@
+<!-- // ========================================
+// Index.html | Metro design
+// ======================================== -->
+
 <!DOCTYPE html>
 <html lang="sv">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+    />
     <title>Metro · Hinner jag? – Avgångar i Stockholm</title>
   </head>
   <body>
@@ -28,7 +35,13 @@
         <!-- Kopplas senare till sites.json och localStorage. -->
         <form id="stop-form">
           <label for="search">Sök hållplats</label>
-          <input type="search" id="search" list="suggestions" placeholder="Hållplatsens namn" required />
+          <input
+            type="search"
+            id="search"
+            list="suggestions"
+            placeholder="Hållplatsens namn"
+            required
+          />
           <datalist id="suggestions">
             <option value="Slussen"></option>
             <option value="Skanstull"></option>
@@ -67,43 +80,12 @@
 
       <section>
         <h2>Avgångar</h2>
-        <!-- Tillfälligt val tills main.ts hämtar SL-data direkt. -->
-        <p>Välj <a href="?source=sl">SL</a> före hämtning.</p>
         <button id="load-button" type="button" data-state="idle">
           <span class="load-button__label">Hämta avgångar</span>
         </button>
         <p id="status" role="status"></p>
-        <!-- render.ts ersätter exemplen när hämtningen lyckas. -->
-        <ul id="list" aria-label="Avgångar">
-          <li class="example">
-            <p>T-Centralen · 09:50 · Exempel</p>
-            <ul>
-              <li class="departure">
-                <span class="line green">19</span>
-                <strong>Hagsätra</strong>
-                <div>3 min <small class="miss">Missar</small></div>
-              </li>
-              <li class="departure">
-                <span class="line red">14</span>
-                <strong>Mörby centrum</strong>
-                <div>6 min <small class="hurry">Spring</small></div>
-              </li>
-              <li class="departure">
-                <span class="line blue">11</span>
-                <span>
-                  <strong>Akalla</strong>
-                  <span class="delay"><s>09:56</s> 10:00 · +4 min</span>
-                </span>
-                <div>10 min <small class="catch">Hinner</small></div>
-              </li>
-              <li class="departure cancelled">
-                <span class="line">17</span>
-                <s>Skarpnäck · 10:03</s>
-                <small class="miss">Inställd</small>
-              </li>
-            </ul>
-          </li>
-        </ul>
+        <!-- Avgångarna skapas dynamiskt i render.ts. -->
+        <ul id="list" aria-label="Avgångar"></ul>
       </section>
     </main>
 
