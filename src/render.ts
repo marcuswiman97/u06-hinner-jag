@@ -24,12 +24,28 @@ function assertNever(value: never): never {
   throw new Error(`Oväntad avgångstatus: ${JSON.stringify(value)}`);
 }
 
+const LINE_COLORS: Record<string, string> = {
+  "10": "blue",
+  "11": "blue",
+  "13": "red",
+  "14": "red",
+  "17": "green",
+  "18": "green",
+  "19": "green",
+};
+
 function departureToElement(departure: Departure): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "departure";
 
   const line = document.createElement("span");
   line.className = "line";
+
+  const color = LINE_COLORS[departure.line];
+
+  if (color) {
+    line.classList.add(color);
+  }
   //Ta linjenumret från avgångsobjektet departure och placera det som text i HTML-elementet line.
   line.textContent = departure.line;
 
