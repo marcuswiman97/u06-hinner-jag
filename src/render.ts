@@ -58,7 +58,10 @@ function departureToElement(departure: Departure): HTMLLIElement {
 
   switch (departure.status.kind) {
     case "delayed":
-      display.textContent += ` · Försenad ${departure.status.minutes} min`;
+      const delay = document.createElement("small");
+      delay.className = "delay";
+      delay.textContent = `Försenad ${Math.ceil(departure.status.minutes)} min`;
+      display.append(delay);
       break;
     case "onTime":
       break;

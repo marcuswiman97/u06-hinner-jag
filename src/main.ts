@@ -8,11 +8,11 @@
 // #1 Importera moduler
 // Importerar funktioner från appens övriga moduler.
 import { fetchJson, urlFor } from "./api";
-import { parseList } from "./parse";
+import { parseList, parseSites } from "./parse";
 import { renderList } from "./render";
 
 // Importerar enbart typdefinitionen Departure.
-import type { Departure } from "./types";
+import type { Departure, Site } from "./types";
 import "./style.css";
 
 // #2 Läs URL-parametrar
@@ -53,8 +53,9 @@ const el = {
 // #6 Definiera appens state
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { departures: Departure[]; skipped: number } = {
+const state: { departures: Departure[]; sites: Site[]; skipped: number } = {
   departures: [],
+  sites: [],
   skipped: 0,
 };
 
@@ -104,6 +105,9 @@ async function load(): Promise<void> {
 
   try {
     const data = await fetchJson(url, latency); // utifrån: unknown
+    const sitesData = await fetchJson("/data/sites.json", 0); //hämtar vilka rader som får följa med (id, name)
+    const sites = parseSites(sitesData); //hämtar alla hållplatser i en array
+    state.sites = sites;
     const parsed = parseList(data); // gränsen: unknown in, appens typer ut
     state.departures = parsed.items; // appen: härifrån litar vi på typerna
     state.skipped = parsed.skipped;
