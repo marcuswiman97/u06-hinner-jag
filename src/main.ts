@@ -16,7 +16,7 @@ import type { Departure } from "./types";
 import "./style.css";
 
 // #2 Läs URL-parametrar
-// Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
+// Vilken data som laddas: ?source=sl (standard) | test | trasig | broken
 // Vilken hållplats, när källan är sl: ?site=1002
 // Hur långsamt nätet låtsas vara: ?latency=1500 (millisekunder, standard 800)
 const params = new URLSearchParams(location.search);

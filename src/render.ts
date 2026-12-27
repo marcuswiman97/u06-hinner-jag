@@ -19,6 +19,11 @@ import type { Departure } from "./types";
 // HTMLLIElement är returtypen, alltså ett HTML-listelement (li).
 // Behöver inte exporteras eftersom funktionen bara används här.
 //Byter ut ListItem mot Departure
+
+function assertNever(value: never): never {
+  throw new Error(`Oväntad avgångstatus: ${JSON.stringify(value)}`);
+}
+
 function departureToElement(departure: Departure): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "departure";
@@ -34,6 +39,19 @@ function departureToElement(departure: Departure): HTMLLIElement {
 
   const display = document.createElement("div");
   display.textContent = departure.display;
+
+  switch (departure.status.kind) {
+    case "delayed":
+      display.textContent += ` · Försenad ${departure.status.minutes} min`;
+      break;
+    case "onTime":
+      break;
+    case "cancelled":
+      display.textContent = "Inställd";
+      break;
+    default:
+      assertNever(departure.status);
+  }
 
   li.append(line, destination, display);
   return li;

@@ -42,6 +42,7 @@ export type Departure = {
   line: string; // "linje" (hämtas från SL:s line.designation)
   destination: string; // "destination" (hämtas från SL:s destination)
   display: string; // "tid" (hämtas från SL:s display, t.ex. "17:49" eller "4 min")
+  status: DepartureStatus; //onTime, delayed & cancelled
 };
 
 // #2 ParsedList
@@ -56,9 +57,16 @@ export type ParsedList = {
 
 // ---------- Att tänka på för Hinner jag? ----------
 
+//#3
 // SL:s API innehåller bland annat scheduled, expected och state.
 // Min app behöver veta om en avgång är i tid, försenad
 // eller inställd.
+
+export type DepartureStatus =
+  | { kind: "onTime" }
+  | { kind: "delayed"; minutes: number }
+  | { kind: "cancelled" };
+
 //
 // Frågor jag behöver fundera på:
 // - Vilken information behöver jag om en avgång?
