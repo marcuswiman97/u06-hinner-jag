@@ -20,7 +20,7 @@
 
 // import type importerar endast typdefinitioner.
 //byter ut ListItem mot Departure
-import type { Departure, DepartureStatus, ParsedList } from "./types";
+import type { Departure, DepartureStatus, ParsedList, Site } from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -119,6 +119,25 @@ function parseItem(raw: unknown): Departure | null {
     display: raw.display,
     status,
   };
+}
+
+//typeguard för site
+function isSite(value: unknown): value is Site {
+  if (typeof value !== "object" || value === null) return false;
+  if (!("id" in value) || typeof value.id !== "number") return false;
+  if (value.id <= 0 || !Number.isInteger(value.id)) return false;
+  if (!("name" in value) || typeof value.name !== "string") return false;
+  if (value.name.trim() === "") return false;
+
+  return true;
+}
+
+//returnerar en lista av hållplatser
+export function parseSites(data: unknown): Site[] {
+  if (!Array.isArray(data)) {
+    throw new Error("Datan innehåller ingen lista av hållplatser");
+  }
+  return data.filter(isSite);
 }
 
 // ========================================

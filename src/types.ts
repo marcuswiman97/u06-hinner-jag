@@ -38,6 +38,12 @@
 //   id: number;
 //   title: string;
 // };
+
+export type Site = {
+  id: number;
+  name: string;
+};
+
 export type Departure = {
   line: string; // "linje" (hämtas från SL:s line.designation)
   destination: string; // "destination" (hämtas från SL:s destination)
