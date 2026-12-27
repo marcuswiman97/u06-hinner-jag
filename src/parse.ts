@@ -20,7 +20,7 @@
 
 // import type importerar endast typdefinitioner.
 //byter ut ListItem mot Departure
-import type { Departure, ParsedList } from "./types";
+import type { Departure, DepartureStatus, ParsedList } from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -84,6 +84,8 @@ export function parseList(data: unknown): ParsedList {
 // Kontrollerar en rad och översätter den. Lämnar tillbaka null om raden inte går att använda.
 //Byter ut ListItem mot departures
 function parseItem(raw: unknown): Departure | null {
+  let status: DepartureStatus;
+
   if (typeof raw !== "object" || raw === null) return null;
   if (!("line" in raw) || typeof raw.line !== "object" || raw.line === null)
     return null;
@@ -92,6 +94,22 @@ function parseItem(raw: unknown): Departure | null {
   if (!("destination" in raw) || typeof raw.destination !== "string")
     return null;
   if (!("display" in raw) || typeof raw.display !== "string") return null;
+  if (!("state" in raw) || typeof raw.state !== "string") return null;
+  if (raw.state === "CANCELLED") {
+    status = { kind: "cancelled" };
+  } else {
+    if (!("scheduled" in raw) || typeof raw.scheduled !== "string") return null;
+    if (!("expected" in raw) || typeof raw.expected !== "string") return null;
+    const scheduled = Date.parse(raw.scheduled);
+    const expected = Date.parse(raw.expected);
+    if (Number.isNaN(scheduled) || Number.isNaN(expected)) return null;
+    const minutes = (expected - scheduled) / 60_000;
+    if (minutes > 0) {
+      status = { kind: "delayed", minutes };
+    } else {
+      status = { kind: "onTime" };
+    }
+  }
 
   // Skapar ett nytt objekt med bara de fält appen behöver.
   // Bara det appen använder följer med in. Resten av datan stannar utanför.
@@ -99,6 +117,7 @@ function parseItem(raw: unknown): Departure | null {
     line: raw.line.designation,
     destination: raw.destination,
     display: raw.display,
+    status,
   };
 }
 
