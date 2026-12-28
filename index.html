@@ -38,17 +38,11 @@
           <input
             type="search"
             id="search"
-            list="suggestions"
             placeholder="Hållplatsens namn"
             required
           />
-          <datalist id="suggestions">
-            <option value="Slussen"></option>
-            <option value="Skanstull"></option>
-            <option value="Stadshagen"></option>
-            <option value="Stockholm södra"></option>
-            <option value="Gullmarsplan"></option>
-          </datalist>
+
+          <ul id="search-results" aria-label="Sökresultat"></ul>
 
           <label for="minutes">Gångtid i minuter</label>
           <select id="minutes" name="minutes" required>
@@ -73,7 +67,16 @@
             <option value="30">30 min</option>
           </select>
 
-          <button type="submit" disabled>Spara hållplats</button>
+          <a
+            href="https://www.google.com/maps/dir/?api=1&amp;destination=Odenplan%2C%20Stockholm%2C%20Sverige&amp;travelmode=walking"
+            target="_blank"
+            rel="noopener"
+            >Visa gångavstånd via Google Maps</a
+          >
+
+          <button id="save-stop" type="submit" disabled>
+            Spara hållplats
+          </button>
           <p>Sparande är ännu inte tillgängligt.</p>
         </form>
       </section>

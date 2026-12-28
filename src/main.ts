@@ -9,7 +9,7 @@
 // Importerar funktioner från appens övriga moduler.
 import { fetchJson, urlFor } from "./api";
 import { parseList, parseSites } from "./parse";
-import { renderList } from "./render";
+import { renderList, renderSearchResults } from "./render";
 
 // Importerar enbart typdefinitionen Departure.
 import type { Departure, Site } from "./types";
@@ -46,6 +46,10 @@ const el = {
   loadLabel: find(".load-button__label"),
   status: find("#status"),
   list: find("#list"),
+  search: find("#search"),
+  searchResults: find("#search-results"),
+  minutes: find("#minutes"),
+  saveButton: findButton("#save-stop"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------
@@ -53,10 +57,16 @@ const el = {
 // #6 Definiera appens state
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { departures: Departure[]; sites: Site[]; skipped: number } = {
+const state: {
+  departures: Departure[];
+  sites: Site[];
+  skipped: number;
+  selectedSite: Site | null;
+} = {
   departures: [],
   sites: [],
   skipped: 0,
+  selectedSite: null,
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
@@ -98,6 +108,24 @@ function setButtonState(buttonState: ButtonState): void {
   }
 }
 
+async function loadSites(): Promise<void> {
+  setButtonState("loading");
+
+  try {
+    const sitesData = await fetchJson("/data/sites.json", 0); //hämtar vilka rader som får följa med (id, name)
+    const sites = parseSites(sitesData); //hämtar alla hållplatser i en array
+    state.sites = sites;
+
+    render();
+    setButtonState("success");
+  } catch (error) {
+    // Det som kastas är också unknown.
+    const message = error instanceof Error ? error.message : String(error);
+    setButtonState("error");
+    el.status.textContent = `Kunde inte ladda data (${message}).`;
+  }
+}
+
 // #11 Hämta, validera och rendera data
 // Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
 async function load(): Promise<void> {
@@ -105,9 +133,6 @@ async function load(): Promise<void> {
 
   try {
     const data = await fetchJson(url, latency); // utifrån: unknown
-    const sitesData = await fetchJson("/data/sites.json", 0); //hämtar vilka rader som får följa med (id, name)
-    const sites = parseSites(sitesData); //hämtar alla hållplatser i en array
-    state.sites = sites;
     const parsed = parseList(data); // gränsen: unknown in, appens typer ut
     state.departures = parsed.items; // appen: härifrån litar vi på typerna
     state.skipped = parsed.skipped;
@@ -124,8 +149,43 @@ async function load(): Promise<void> {
 
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
+void loadSites();
+el.search.addEventListener("input", (event) => {
+  if (!(event.target instanceof HTMLInputElement)) return;
+
+  const query = event.target.value.trim().toLowerCase();
+  console.log(query);
+
+  if (query.length < 2) {
+    el.searchResults.replaceChildren();
+    return;
+  }
+
+  const matches = state.sites
+    .filter((site) => {
+      return site.name.toLocaleLowerCase().includes(query);
+    })
+    .slice(0, 8);
+  renderSearchResults(el.searchResults, matches, (site) => {
+    state.selectedSite = site;
+    el.saveButton.disabled = false;
+  });
+});
+
 // #12 Lyssna på användarens klick
 el.loadButton.addEventListener("click", () => void load());
+
+el.saveButton.addEventListener("click", (event) => {
+  event.preventDefault();
+
+  if (!state.selectedSite) return;
+  if (!(el.minutes instanceof HTMLSelectElement)) return;
+
+  const minutes = Number(el.minutes.value);
+
+  console.log("Vald hållplats:", state.selectedSite.name);
+  console.log("Gångtid:", minutes);
+});
 
 // ========================================
 // ---------- Funktionernas ansvar ----------

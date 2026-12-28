@@ -118,6 +118,10 @@ form {
   gap: 0.5rem;
 }
 
+#stop-form a {
+  margin-top: 0.5rem;
+}
+
 label {
   font-size: 0.875rem;
   font-weight: 600;
