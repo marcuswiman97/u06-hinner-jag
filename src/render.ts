@@ -9,7 +9,7 @@
 
 // #1 Importera typer
 //Byter ut ListItem mot Departure
-import type { Departure } from "./types";
+import type { Departure, Site } from "./types";
 
 // ---------- Exemplet ----------
 
@@ -92,6 +92,37 @@ export function renderList(listEl: HTMLElement, departures: Departure[]): void {
   }
 
   listEl.replaceChildren(...departures.map(departureToElement));
+}
+
+export function renderSearchResults(
+  container: HTMLElement,
+  sites: Site[],
+  onSelect: (site: Site) => void
+): void {
+  //tar bort gamla sökresultaten
+  container.replaceChildren();
+
+  if (sites.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "search__empty";
+    empty.textContent = "Inga hållplatser att visa.";
+    container.replaceChildren(empty);
+    return;
+  }
+
+  //För varje site - visa sitens namn i html i en lista
+  sites.forEach((site) => {
+    const li = document.createElement("li");
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = site.name;
+    li.append(button);
+    container.append(li);
+    button.addEventListener("click", () => {
+      onSelect(site);
+    });
+  });
 }
 
 // ========================================

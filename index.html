@@ -42,6 +42,8 @@
             required
           />
 
+          <ul id="search-results" aria-label="Sökresultat"></ul>
+
           <label for="minutes">Gångtid i minuter</label>
           <select id="minutes" name="minutes" required>
             <option value="">Välj gångtid</option>
@@ -72,7 +74,9 @@
             >Visa gångavstånd via Google Maps</a
           >
 
-          <button type="submit" disabled>Spara hållplats</button>
+          <button id="save-stop" type="submit" disabled>
+            Spara hållplats
+          </button>
           <p>Sparande är ännu inte tillgängligt.</p>
         </form>
       </section>
