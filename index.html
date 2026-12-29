@@ -26,11 +26,13 @@
 
     <main>
       <section>
-        <h2>Mina hållplatser <small>Exempel</small></h2>
-        <ul id="saved-stops" aria-label="Exempel på sparade hållplatser">
-          <li aria-current="true">T-Centralen <small>5 min gångtid</small></li>
-          <li>Odenplan <small>8 min gångtid</small></li>
-        </ul>
+        <h2>Sparade hållplatser</h2>
+        <p id="saved-status" role="status"></p>
+        <div class="stop-headings">
+          <span>Hållplats</span>
+          <span>Gångtid</span>
+        </div>
+        <ul id="saved-stops" aria-label="Sparade hållplatser"></ul>
 
         <!-- Kopplas senare till sites.json och localStorage. -->
         <form id="stop-form">
@@ -74,9 +76,8 @@
             >Visa gångavstånd via Google Maps</a
           >
 
-          <button id="save-stop" type="submit" disabled>
-            Spara hållplats
-          </button>
+          <button id="save-stop" type="submit" disabled>Spara hållplats</button>
+          <p id="stop-error" role="alert"></p>
           <p>Sparande är ännu inte tillgängligt.</p>
         </form>
       </section>

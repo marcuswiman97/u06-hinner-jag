@@ -8,11 +8,11 @@
 // #1 Importera moduler
 // Importerar funktioner från appens övriga moduler.
 import { fetchJson, urlFor } from "./api";
-import { parseList, parseSites } from "./parse";
-import { renderList, renderSearchResults } from "./render";
+import { parseList, parseSites, parseSavedSites } from "./parse";
+import { renderList, renderSearchResults, renderSavedSites } from "./render";
 
 // Importerar enbart typdefinitionen Departure.
-import type { Departure, Site } from "./types";
+import type { Departure, Site, SavedSites } from "./types";
 import "./style.css";
 
 // #2 Läs URL-parametrar
@@ -44,10 +44,14 @@ function findButton(selector: string): HTMLButtonElement {
 const el = {
   loadButton: findButton("#load-button"),
   loadLabel: find(".load-button__label"),
+  savedStatus: find("#saved-status"),
+  stopError: find("#stop-error"),
   status: find("#status"),
   list: find("#list"),
   search: find("#search"),
   searchResults: find("#search-results"),
+  savedStops: find("#saved-stops"),
+  stopForm: find("#stop-form"),
   minutes: find("#minutes"),
   saveButton: findButton("#save-stop"),
 };
@@ -62,11 +66,15 @@ const state: {
   sites: Site[];
   skipped: number;
   selectedSite: Site | null;
+  activeSiteId: number | null;
+  SavedSites: SavedSites[];
 } = {
   departures: [],
   sites: [],
   skipped: 0,
   selectedSite: null,
+  activeSiteId: null,
+  SavedSites: [],
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
@@ -107,6 +115,65 @@ function setButtonState(buttonState: ButtonState): void {
     resetTimer = window.setTimeout(() => setButtonState("idle"), 1500);
   }
 }
+
+function showSavedSites(): void {
+  renderSavedSites(
+    el.savedStops,
+    state.SavedSites,
+    state.activeSiteId,
+    (site) => {
+      state.activeSiteId = site.id;
+      showSavedSites();
+    },
+    (id) => {
+      state.SavedSites = state.SavedSites.filter((site) => site.id !== id);
+
+      if (state.activeSiteId === id) {
+        state.activeSiteId = null;
+      }
+
+      localStorage.setItem("savedSites", JSON.stringify(state.SavedSites));
+      showSavedSites();
+    }
+  );
+}
+
+// När appen startar läser jag in användarens sparade hållplatser.
+// void betyder att den som anropar loadSavedSites() inte får något
+// värde tillbaka. Målet är att funktionen själv ska fylla state.SavedSites.
+function loadSavedSites(): void {
+  // "savedSites" är samma nyckel som jag använde i setItem() när jag sparade listan.
+  // getItem() returnerar JSON-texten som finns under nyckeln.
+  // Om nyckeln saknas får jag null. Jag sparar resultatet i stored.
+  const stored = localStorage.getItem("savedSites");
+
+  // Om det är första gången användaren öppnar appen kan nyckeln saknas.
+  // Då avslutar jag funktionen här och låter listan i state vara tom.
+  if (stored === null) return;
+
+  try {
+    //parse = tolka
+    const data: unknown = JSON.parse(stored);
+
+    const parsed = parseSavedSites(data);
+    state.SavedSites = parsed.sites;
+
+    if (parsed.skipped > 0) {
+      el.savedStatus.textContent = `${parsed.skipped} av dina sparade hållplatser kunde inte läsas.`;
+    }
+  } catch {
+    el.savedStatus.textContent = "Kunde inte läsa dina sparade hållplatser.";
+  }
+}
+
+// Vid appstart läser jag först det som finns sparat i webbläsaren.
+loadSavedSites();
+
+showSavedSites();
+
+// Sedan börjar jag hämta alla hållplatser som användaren kan söka bland.
+// void visar att jag låter hämtningen fortsätta utan att vänta på resultatet här.
+void loadSites();
 
 async function loadSites(): Promise<void> {
   setButtonState("loading");
@@ -149,12 +216,12 @@ async function load(): Promise<void> {
 
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
-void loadSites();
 el.search.addEventListener("input", (event) => {
   if (!(event.target instanceof HTMLInputElement)) return;
 
   const query = event.target.value.trim().toLowerCase();
-  console.log(query);
+  state.selectedSite = null;
+  el.saveButton.disabled = true;
 
   if (query.length < 2) {
     el.searchResults.replaceChildren();
@@ -175,16 +242,42 @@ el.search.addEventListener("input", (event) => {
 // #12 Lyssna på användarens klick
 el.loadButton.addEventListener("click", () => void load());
 
-el.saveButton.addEventListener("click", (event) => {
+el.stopForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
   if (!state.selectedSite) return;
   if (!(el.minutes instanceof HTMLSelectElement)) return;
 
+  // Minutväljaren ger mig text, så jag använder Number() för att
+  // omvandla till ett tal som jag kan räkna med.
   const minutes = Number(el.minutes.value);
 
-  console.log("Vald hållplats:", state.selectedSite.name);
-  console.log("Gångtid:", minutes);
+  if (minutes <= 0 || !Number.isInteger(minutes)) return;
+
+  // Jag skapar ett nytt objekt för den sparade hållplatsen.
+  // ...state.selectedSite kopierar hållplatsens id och namn.
+  // walkingMinutes får gångtiden som jag precis har validerat.
+  const savedSite: SavedSites = {
+    ...state.selectedSite,
+    walkingMinutes: minutes,
+  };
+
+  const alreadySaved = state.SavedSites.some(
+    (site) => site.id === savedSite.id
+  );
+  if (alreadySaved) {
+    el.stopError.textContent = `${savedSite.name} är redan sparad.`;
+    return;
+  }
+
+  state.SavedSites.push(savedSite);
+
+  localStorage.setItem("savedSites", JSON.stringify(state.SavedSites));
+
+  showSavedSites();
+
+  console.log(state.SavedSites);
+  console.log(savedSite);
 });
 
 // ========================================

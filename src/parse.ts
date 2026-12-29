@@ -20,7 +20,14 @@
 
 // import type importerar endast typdefinitioner.
 //byter ut ListItem mot Departure
-import type { Departure, DepartureStatus, ParsedList, Site } from "./types";
+import type {
+  Departure,
+  DepartureStatus,
+  ParsedList,
+  Site,
+  SavedSites,
+  ParsedSavedSites,
+} from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -121,6 +128,14 @@ function parseItem(raw: unknown): Departure | null {
   };
 }
 
+//returnerar en lista av hållplatser
+export function parseSites(data: unknown): Site[] {
+  if (!Array.isArray(data)) {
+    throw new Error("Datan innehåller ingen lista av hållplatser");
+  }
+  return data.filter(isSite);
+}
+
 //typeguard för site
 function isSite(value: unknown): value is Site {
   if (typeof value !== "object" || value === null) return false;
@@ -132,12 +147,27 @@ function isSite(value: unknown): value is Site {
   return true;
 }
 
-//returnerar en lista av hållplatser
-export function parseSites(data: unknown): Site[] {
+// Parse = att läsa, tolka och omvandla rådata
+export function parseSavedSites(data: unknown): ParsedSavedSites {
+  // Säkerställer att datan är en riktig lista (array) och inte ett vanligt objekt
   if (!Array.isArray(data)) {
-    throw new Error("Datan innehåller ingen lista av hållplatser");
+    throw new Error("Sparade hållplatser måste vara en lista");
   }
-  return data.filter(isSite);
+
+  const sites = data.filter(isSavedSite);
+  const skipped = data.length - sites.length;
+
+  return { sites, skipped };
+}
+
+function isSavedSite(value: unknown): value is SavedSites {
+  if (!isSite(value)) return false;
+  if (!("walkingMinutes" in value) || typeof value.walkingMinutes !== "number")
+    return false;
+  if (value.walkingMinutes <= 0 || !Number.isInteger(value.walkingMinutes))
+    return false;
+
+  return true;
 }
 
 // ========================================
