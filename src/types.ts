@@ -39,11 +39,24 @@
 //   title: string;
 // };
 
+// Site beskriver en hållplats som användaren kan söka efter.
+// Jag använder namnet för att visa sökträffar och id för att
+// hämta avgångar från rätt hållplats hos SL.
 export type Site = {
   id: number;
   name: string;
 };
 
+// SavedSite är en variant av Site som också kräver en gångtid i minuter.
+// Med & (intersection) återanvänder jag id och name från Site
+// och lägger till walkingMinutes utan att ändra typen Site.
+export type SavedSites = Site & {
+  walkingMinutes: number;
+};
+
+// Departure beskriver en enskild avgång från en hållplats.
+// I parse.ts samlar jag linje, destination, tid och status
+// i ett objekt som render.ts använder för att visa en rad i listan.
 export type Departure = {
   line: string; // "linje" (hämtas från SL:s line.designation)
   destination: string; // "destination" (hämtas från SL:s destination)
@@ -61,6 +74,10 @@ export type ParsedList = {
   skipped: number;
 };
 
+export type ParsedSavedSites = {
+  sites: SavedSites[];
+  skipped: number;
+};
 // ---------- Att tänka på för Hinner jag? ----------
 
 //#3
