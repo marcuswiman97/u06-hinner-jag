@@ -289,7 +289,10 @@ async function load(): Promise<void> {
     // Det som kastas är också unknown.
     const message = error instanceof Error ? error.message : String(error);
     setButtonState("error");
-    el.status.textContent = `Kunde inte ladda data (${message}).`;
+    el.status.textContent =
+  message === "HTTP 429"
+    ? "För många förfrågningar till SL. Vänta en stund och försök igen."
+    : `Kunde inte ladda data (${message}).`;
   }
 }
 
