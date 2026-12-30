@@ -61,6 +61,7 @@ export type Departure = {
   line: string; // "linje" (hämtas från SL:s line.designation)
   destination: string; // "destination" (hämtas från SL:s destination)
   display: string; // "tid" (hämtas från SL:s display, t.ex. "17:49" eller "4 min")
+  expected: number | null; // Förväntad avgångstid i millisekunder. Jag jämför den med Date.now()
   status: DepartureStatus; //onTime, delayed & cancelled
 };
 
@@ -85,6 +86,15 @@ export type ParsedSavedSites = {
 // Min app behöver veta om en avgång är i tid, försenad
 // eller inställd.
 
+// Marginal = tid kvar till avgång − sparad gångtid till hållplatsen.
+export type WalkingResult = "Hinner" | "Spring" | "Missar";
+
+// Missar: marginal < 2 min
+// Spring: 2 min ≤ marginal < 6 min
+// Hinner: marginal ≥ 6 min
+//
+// Jag räknar med 2 min från hållplatsens ingång till perrongen.
+// Inställda avgångar visas alltid som Inställd.
 export type DepartureStatus =
   | { kind: "onTime" }
   | { kind: "delayed"; minutes: number }
