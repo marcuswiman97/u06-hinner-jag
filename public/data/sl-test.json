@@ -3,7 +3,8 @@
     {
       "line": { "designation": "14" },
       "destination": "Mörby Centrum",
-      "display": "4 min"
+      "display": "4 min",
+      "state": "CANCELLED"
     }
   ]
 }
