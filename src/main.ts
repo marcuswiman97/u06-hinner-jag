@@ -114,7 +114,10 @@ function render(): void {
   const skipped =
     state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
 
-  el.status.textContent = `Visar ${state.departures.length} avgångar.${skipped}`;
+  el.status.textContent =
+    state.departures.length === 0
+      ? "Inga avgångar hittades inom de närmaste 30 minuterna."
+      : `Visar ${state.departures.length} avgångar.${skipped}`;
 }
 
 // #8 Definiera knappens tillstånd
@@ -162,18 +165,27 @@ function showSavedSites(): void {
       void load();
     },
     (id) => {
-      state.SavedSites = state.SavedSites.filter((site) => site.id !== id);
+      const updatedSites = state.SavedSites.filter((site) => site.id !== id);
 
-      if (state.activeSiteId === id) {
-        state.activeSiteId = null;
-        state.departures = [];
-        state.skipped = 0;
-        render();
-        setButtonState("idle");
+      try {
+        localStorage.setItem("savedSites", JSON.stringify(updatedSites));
+
+        state.SavedSites = updatedSites;
+
+        if (state.activeSiteId === id) {
+          state.activeSiteId = null;
+          state.departures = [];
+          state.skipped = 0;
+          state.currentPage = 0;
+          render();
+          setButtonState("idle");
+        }
+
+        el.savedStatus.textContent = "";
+        showSavedSites();
+      } catch {
+        el.savedStatus.textContent = "Kunde inte ta bort hållplatsen.";
       }
-
-      localStorage.setItem("savedSites", JSON.stringify(state.SavedSites));
-      showSavedSites();
     }
   );
 }
@@ -185,13 +197,10 @@ function loadSavedSites(): void {
   // "savedSites" är samma nyckel som jag använde i setItem() när jag sparade listan.
   // getItem() returnerar JSON-texten som finns under nyckeln.
   // Om nyckeln saknas får jag null. Jag sparar resultatet i stored.
-  const stored = localStorage.getItem("savedSites");
-
-  // Om det är första gången användaren öppnar appen kan nyckeln saknas.
-  // Då avslutar jag funktionen här och låter listan i state vara tom.
-  if (stored === null) return;
 
   try {
+    const stored = localStorage.getItem("savedSites");
+    if (stored === null) return;
     //parse = tolka
     const data: unknown = JSON.parse(stored);
 
@@ -237,6 +246,16 @@ async function loadSites(): Promise<void> {
 // Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
 async function load(): Promise<void> {
   setButtonState("loading");
+  el.status.textContent = "Hämtar avgångar…";
+
+  state.departures = [];
+  state.skipped = 0;
+  state.currentPage = 0;
+  el.list.replaceChildren();
+  el.pageInfo.textContent = "";
+  el.prevPage.disabled = true;
+  el.nextPage.disabled = true;
+
   const selectedId = state.activeSiteId;
 
   try {
@@ -275,7 +294,6 @@ async function load(): Promise<void> {
 }
 
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
-
 el.search.addEventListener("input", (event) => {
   if (!(event.target instanceof HTMLInputElement)) return;
 
@@ -346,11 +364,18 @@ el.stopForm.addEventListener("submit", (event) => {
     return;
   }
 
-  state.SavedSites.push(savedSite);
+  try {
+    localStorage.setItem(
+      "savedSites",
+      JSON.stringify([...state.SavedSites, savedSite])
+    );
 
-  localStorage.setItem("savedSites", JSON.stringify(state.SavedSites));
-
-  showSavedSites();
+    state.SavedSites.push(savedSite);
+    el.stopError.textContent = "";
+    showSavedSites();
+  } catch {
+    el.stopError.textContent = "Kunde inte spara hållplatsen.";
+  }
 
   console.log(state.SavedSites);
   console.log(savedSite);
