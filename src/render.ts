@@ -110,10 +110,7 @@ export function renderList(
   walkingMinutes: number | null
 ): void {
   if (departures.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "events__empty";
-    empty.textContent = "Inget att visa.";
-    listEl.replaceChildren(empty);
+    listEl.replaceChildren();
     return;
   }
 

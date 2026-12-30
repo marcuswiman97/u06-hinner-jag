@@ -79,6 +79,10 @@ export function parseList(data: unknown): ParsedList {
     }
   }
 
+  if (rawItems.length > 0 && items.length === 0) {
+    throw new Error("Alla avgångar i API-svaret var ogiltiga");
+  }
+
   return { items, skipped };
 }
 
