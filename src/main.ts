@@ -48,6 +48,9 @@ const el = {
   stopError: find("#stop-error"),
   status: find("#status"),
   list: find("#list"),
+  prevPage: findButton("#prev-page"),
+  nextPage: findButton("#next-page"),
+  pageInfo: find("#page-info"),
   search: find("#search"),
   searchResults: find("#search-results"),
   savedStops: find("#saved-stops"),
@@ -62,6 +65,8 @@ const el = {
 // #6 Definiera appens state
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
+const PAGE_SIZE = 5;
+
 const state: {
   departures: Departure[];
   sites: Site[];
@@ -69,6 +74,7 @@ const state: {
   selectedSite: Site | null;
   activeSiteId: number | null;
   SavedSites: SavedSites[];
+  currentPage: number;
 } = {
   departures: [],
   sites: [],
@@ -76,6 +82,7 @@ const state: {
   selectedSite: null,
   activeSiteId: null,
   SavedSites: [],
+  currentPage: 0,
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
@@ -83,10 +90,30 @@ const state: {
 // #7 Rendera appens innehåll
 // Ritar det som finns i state just nu.
 function render(): void {
-  renderList(el.list, state.departures);
+  const activeSite = state.SavedSites.find(
+    (site) => site.id === state.activeSiteId
+  );
+
+  const start = state.currentPage * PAGE_SIZE;
+  const end = start + PAGE_SIZE;
+
+  const visibleDepartures = state.departures.slice(start, end);
+
+  renderList(el.list, visibleDepartures, activeSite?.walkingMinutes ?? null);
+
+  const totalPages = Math.ceil(state.departures.length / PAGE_SIZE);
+
+  el.pageInfo.textContent = `Sida ${state.currentPage + 1} av ${Math.max(
+    1,
+    totalPages
+  )}`;
+
+  el.prevPage.disabled = state.currentPage === 0;
+  el.nextPage.disabled = state.currentPage >= totalPages - 1;
 
   const skipped =
     state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
+
   el.status.textContent = `Visar ${state.departures.length} avgångar.${skipped}`;
 }
 
@@ -221,8 +248,20 @@ async function load(): Promise<void> {
     if (state.activeSiteId !== selectedId) return;
 
     const parsed = parseList(data); // gränsen: unknown in, appens typer ut
-    state.departures = parsed.items; // appen: härifrån litar vi på typerna
+    const now = Date.now();
+    const thirtyMinutes = 30 * 60_000;
+
+    state.departures = parsed.items
+      .filter((departure) => {
+        if (departure.expected === null) return false;
+
+        const timeUntilDeparture = departure.expected - now;
+
+        return timeUntilDeparture >= 0 && timeUntilDeparture <= thirtyMinutes;
+      })
+      .sort((a, b) => (a.expected ?? 0) - (b.expected ?? 0));
     state.skipped = parsed.skipped;
+    state.currentPage = 0;
 
     render();
     setButtonState("success");
@@ -253,7 +292,7 @@ el.search.addEventListener("input", (event) => {
     .filter((site) => {
       return site.name.toLocaleLowerCase().includes(query);
     })
-    .slice(0, 8);
+    .slice(0, 3);
   renderSearchResults(el.searchResults, matches, (site) => {
     state.selectedSite = site;
     el.saveButton.disabled = false;
@@ -262,6 +301,22 @@ el.search.addEventListener("input", (event) => {
 
 // #12 Lyssna på användarens klick
 el.loadButton.addEventListener("click", () => void load());
+
+el.prevPage.addEventListener("click", () => {
+  if (state.currentPage > 0) {
+    state.currentPage--;
+    render();
+  }
+});
+
+el.nextPage.addEventListener("click", () => {
+  const totalPages = Math.ceil(state.departures.length / PAGE_SIZE);
+
+  if (state.currentPage < totalPages - 1) {
+    state.currentPage++;
+    render();
+  }
+});
 
 el.stopForm.addEventListener("submit", (event) => {
   event.preventDefault();

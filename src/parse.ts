@@ -92,6 +92,7 @@ export function parseList(data: unknown): ParsedList {
 //Byter ut ListItem mot departures
 function parseItem(raw: unknown): Departure | null {
   let status: DepartureStatus;
+  let expected: number | null = null;
 
   if (typeof raw !== "object" || raw === null) return null;
   if (!("line" in raw) || typeof raw.line !== "object" || raw.line === null)
@@ -108,7 +109,7 @@ function parseItem(raw: unknown): Departure | null {
     if (!("scheduled" in raw) || typeof raw.scheduled !== "string") return null;
     if (!("expected" in raw) || typeof raw.expected !== "string") return null;
     const scheduled = Date.parse(raw.scheduled);
-    const expected = Date.parse(raw.expected);
+    expected = Date.parse(raw.expected);
     if (Number.isNaN(scheduled) || Number.isNaN(expected)) return null;
     const minutes = (expected - scheduled) / 60_000;
     if (minutes > 0) {
@@ -124,6 +125,7 @@ function parseItem(raw: unknown): Departure | null {
     line: raw.line.designation,
     destination: raw.destination,
     display: raw.display,
+    expected,
     status,
   };
 }
