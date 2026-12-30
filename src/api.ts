@@ -25,6 +25,9 @@ export function urlFor(source: string | null, site: string): string {
       // Samma avgångar, men några av dem är trasiga. Bra för att testa din kontroll.
       return "/data/sl-trasig.json";
 
+    case "empty":
+      return "/data/sl-empty.json";
+
     case "broken":
       // En fil som inte finns. Bra för att testa felläget.
       return "/data/finns-inte.json";

@@ -272,6 +272,7 @@ async function load(): Promise<void> {
 
     state.departures = parsed.items
       .filter((departure) => {
+        if (departure.status.kind === "cancelled") return true;
         if (departure.expected === null) return false;
 
         const timeUntilDeparture = departure.expected - now;
@@ -290,9 +291,9 @@ async function load(): Promise<void> {
     const message = error instanceof Error ? error.message : String(error);
     setButtonState("error");
     el.status.textContent =
-  message === "HTTP 429"
-    ? "För många förfrågningar till SL. Vänta en stund och försök igen."
-    : `Kunde inte ladda data (${message}).`;
+      message === "HTTP 429"
+        ? "För många förfrågningar till SL. Vänta en stund och försök igen."
+        : `Kunde inte ladda data (${message}).`;
   }
 }
 
