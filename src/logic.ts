@@ -16,3 +16,6 @@ console.assert(calculateWalkingResult(6, 7) === "Missar");
 console.assert(calculateWalkingResult(7, 7) === "Spring");
 console.assert(calculateWalkingResult(9, 7) === "Spring");
 console.assert(calculateWalkingResult(10, 7) === "Hinner");
+console.assert(calculateWalkingResult(6.99, 7) === "Missar");
+console.assert(calculateWalkingResult(9.99, 7) === "Spring");
+console.assert(calculateWalkingResult(-1, 7) === "Missar");
