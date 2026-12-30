@@ -10,6 +10,7 @@
 // #1 Importera typer
 //Byter ut ListItem mot Departure
 import type { Departure, SavedSites, Site } from "./types";
+import { calculateWalkingResult } from "./logic";
 
 // ---------- Exemplet ----------
 
@@ -34,9 +35,26 @@ const LINE_COLORS: Record<string, string> = {
   "19": "green",
 };
 
-function departureToElement(departure: Departure): HTMLLIElement {
+function departureToElement(
+  departure: Departure,
+  walkingMinutes: number | null
+): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "departure";
+  let walkingStatus: HTMLSpanElement | null = null;
+
+  if (
+    walkingMinutes !== null &&
+    departure.expected !== null &&
+    departure.status.kind !== "cancelled"
+  ) {
+    const minutesLeft = (departure.expected - Date.now()) / 60_000;
+    const result = calculateWalkingResult(minutesLeft, walkingMinutes);
+
+    walkingStatus = document.createElement("span");
+    walkingStatus.className = `walking-status walking-status--${result.toLowerCase()}`;
+    walkingStatus.textContent = result;
+  }
 
   const line = document.createElement("span");
   line.className = "line";
@@ -71,8 +89,12 @@ function departureToElement(departure: Departure): HTMLLIElement {
     default:
       assertNever(departure.status);
   }
-
   li.append(line, destination, display);
+
+  if (walkingStatus !== null) {
+    li.append(walkingStatus);
+  }
+
   return li;
 }
 
@@ -82,7 +104,11 @@ function departureToElement(departure: Departure): HTMLLIElement {
 // void eftersom funktionen uppdaterar DOM utan att returnera ett värde.
 // Anropas från render() i main.ts.
 //Byter ut ListItem mot Departure
-export function renderList(listEl: HTMLElement, departures: Departure[]): void {
+export function renderList(
+  listEl: HTMLElement,
+  departures: Departure[],
+  walkingMinutes: number | null
+): void {
   if (departures.length === 0) {
     const empty = document.createElement("li");
     empty.className = "events__empty";
@@ -91,7 +117,11 @@ export function renderList(listEl: HTMLElement, departures: Departure[]): void {
     return;
   }
 
-  listEl.replaceChildren(...departures.map(departureToElement));
+  listEl.replaceChildren(
+    ...departures.map((departure) =>
+      departureToElement(departure, walkingMinutes)
+    )
+  );
 }
 
 export function renderSearchResults(
