@@ -85,12 +85,9 @@ export type ParsedList<T> = {
 // Marginal = tid kvar till avgång − sparad gångtid till hållplatsen.
 export type WalkingResult = "Hinner" | "Spring" | "Missar";
 
-// Missar: marginal < 2 min
-// Spring: 2 min ≤ marginal < 6 min
-// Hinner: marginal ≥ 6 min
-//
-// Jag räknar med 2 min från hållplatsens ingång till perrongen.
-// Inställda avgångar visas alltid som Inställd.
+// Missar: marginal < 0 min
+// Spring: 0 min ≤ marginal < 3 min
+// Hinner: marginal ≥ 3 min
 export type DepartureStatus =
   | { kind: "onTime" }
   | { kind: "delayed"; minutes: number }
