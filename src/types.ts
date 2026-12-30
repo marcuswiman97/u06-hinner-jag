@@ -42,10 +42,10 @@
 // Site beskriver en hållplats som användaren kan söka efter.
 // Jag använder namnet för att visa sökträffar och id för att
 // hämta avgångar från rätt hållplats hos SL.
-export type Site = {
+export type Site = Readonly<{
   id: number;
   name: string;
-};
+}>;
 
 // SavedSite är en variant av Site som också kräver en gångtid i minuter.
 // Med & (intersection) återanvänder jag id och name från Site
@@ -70,15 +70,11 @@ export type Departure = {
 // items innehåller godkända objekt av typen Departure.
 // skipped innehåller antalet överhoppade objekt.
 // Det gränsen lämnar tillbaka: raderna som gick att använda, och hur många som inte gick.
-export type ParsedList = {
-  items: Departure[];
+export type ParsedList<T> = {
+  items: T[];
   skipped: number;
 };
 
-export type ParsedSavedSites = {
-  sites: SavedSites[];
-  skipped: number;
-};
 // ---------- Att tänka på för Hinner jag? ----------
 
 //#3

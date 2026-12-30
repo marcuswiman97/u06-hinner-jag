@@ -26,7 +26,6 @@ import type {
   ParsedList,
   Site,
   SavedSites,
-  ParsedSavedSites,
 } from "./types";
 
 // ---------- Exemplet ----------
@@ -47,7 +46,7 @@ import type {
 // Saknas hela listan kastas ett fel.
 // Är en enskild rad felaktig hoppas den över.
 // Kan testas med ?source=trasig och ?source=sl.
-export function parseList(data: unknown): ParsedList {
+export function parseList(data: unknown): ParsedList<Departure> {
   // Kontrollerar att data är ett objekt och inte null.
   if (typeof data !== "object" || data === null) {
     throw new Error("datan är inte ett objekt");
@@ -154,7 +153,7 @@ function isSite(value: unknown): value is Site {
 }
 
 // Parse = att läsa, tolka och omvandla rådata
-export function parseSavedSites(data: unknown): ParsedSavedSites {
+export function parseSavedSites(data: unknown): ParsedList<SavedSites> {
   // Säkerställer att datan är en riktig lista (array) och inte ett vanligt objekt
   if (!Array.isArray(data)) {
     throw new Error("Sparade hållplatser måste vara en lista");
@@ -163,7 +162,7 @@ export function parseSavedSites(data: unknown): ParsedSavedSites {
   const sites = data.filter(isSavedSite);
   const skipped = data.length - sites.length;
 
-  return { sites, skipped };
+  return { items: sites, skipped };
 }
 
 function isSavedSite(value: unknown): value is SavedSites {

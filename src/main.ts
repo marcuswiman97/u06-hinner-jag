@@ -205,7 +205,7 @@ function loadSavedSites(): void {
     const data: unknown = JSON.parse(stored);
 
     const parsed = parseSavedSites(data);
-    state.SavedSites = parsed.sites;
+    state.SavedSites = parsed.items;
 
     if (parsed.skipped > 0) {
       el.savedStatus.textContent = `${parsed.skipped} av dina sparade hållplatser kunde inte läsas.`;
