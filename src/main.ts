@@ -20,7 +20,7 @@ import "./style.css";
 // Vilken hållplats, när källan är sl: ?site=1002
 // Hur långsamt nätet låtsas vara: ?latency=1500 (millisekunder, standard 800)
 const params = new URLSearchParams(location.search);
-const url = urlFor(params.get("source"), params.get("site") ?? "1002");
+
 const latency = Number(params.get("latency") ?? 800);
 
 // ---------- 1. el – alla delar av sidan som vi uppdaterar ----------
@@ -54,6 +54,7 @@ const el = {
   stopForm: find("#stop-form"),
   minutes: find("#minutes"),
   saveButton: findButton("#save-stop"),
+  departuresHeading: find("#departures-heading"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------
@@ -117,6 +118,13 @@ function setButtonState(buttonState: ButtonState): void {
 }
 
 function showSavedSites(): void {
+  const activeSite = state.SavedSites.find(
+    (site) => site.id === state.activeSiteId
+  );
+
+  el.departuresHeading.textContent = activeSite
+    ? `Avgångar från ${activeSite.name}`
+    : "Avgångar";
   renderSavedSites(
     el.savedStops,
     state.SavedSites,
@@ -124,12 +132,17 @@ function showSavedSites(): void {
     (site) => {
       state.activeSiteId = site.id;
       showSavedSites();
+      void load();
     },
     (id) => {
       state.SavedSites = state.SavedSites.filter((site) => site.id !== id);
 
       if (state.activeSiteId === id) {
         state.activeSiteId = null;
+        state.departures = [];
+        state.skipped = 0;
+        render();
+        setButtonState("idle");
       }
 
       localStorage.setItem("savedSites", JSON.stringify(state.SavedSites));
@@ -197,9 +210,16 @@ async function loadSites(): Promise<void> {
 // Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
 async function load(): Promise<void> {
   setButtonState("loading");
+  const selectedId = state.activeSiteId;
 
   try {
+    const siteId = selectedId ?? params.get("site") ?? "1002";
+    const url = urlFor(params.get("source"), String(siteId));
     const data = await fetchJson(url, latency); // utifrån: unknown
+
+    // Har användaren bytt hållplats medan vi väntade?
+    if (state.activeSiteId !== selectedId) return;
+
     const parsed = parseList(data); // gränsen: unknown in, appens typer ut
     state.departures = parsed.items; // appen: härifrån litar vi på typerna
     state.skipped = parsed.skipped;
@@ -207,6 +227,7 @@ async function load(): Promise<void> {
     render();
     setButtonState("success");
   } catch (error) {
+    if (state.activeSiteId !== selectedId) return;
     // Det som kastas är också unknown.
     const message = error instanceof Error ? error.message : String(error);
     setButtonState("error");

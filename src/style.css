@@ -302,7 +302,6 @@ li {
 #saved-stops li:has(button[aria-current="true"]) {
   background: #e0eee6;
   color: #042e28;
-  box-shadow: inset 3px 0 var(--metro);
 }
 
 #saved-stops small {
