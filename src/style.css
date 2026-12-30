@@ -314,7 +314,7 @@ li {
 }
 
 #saved-stops li:has(button[aria-current="true"]) {
-  background: #e0eee6;
+  background: var(--mint);
   color: #042e28;
 }
 
