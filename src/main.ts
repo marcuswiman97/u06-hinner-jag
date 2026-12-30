@@ -1,38 +1,26 @@
-// ========================================
-// MAIN.TS | Appens huvudsakliga logik
-// ========================================
+// MAIN.TS | Kopplar samman appens moduler och hanterar state och användarinteraktioner.
 
-// Här kopplar jag samman appens olika moduler.
-// Hanterar DOM-element, state, actions och event listeners.
-
-// #1 Importera moduler
-// Importerar funktioner från appens övriga moduler.
 import { fetchJson, urlFor } from "./api";
 import { parseList, parseSites, parseSavedSites } from "./parse";
 import { renderList, renderSearchResults, renderSavedSites } from "./render";
-
-// Importerar enbart typdefinitionen Departure.
 import type { Departure, Site, SavedSites } from "./types";
 import "./style.css";
 
-// #2 Läs URL-parametrar
-// Vilken data som laddas: ?source=sl (standard) | test | trasig | broken
-// Vilken hållplats, när källan är sl: ?site=1002
-// Hur långsamt nätet låtsas vara: ?latency=1500 (millisekunder, standard 800)
+// URL-parametrar för datakälla, hållplats och simulerad väntetid.
+// ?source=sl | test | trasig | empty | broken
+// ?site=1002
+// ?latency=1500
 const params = new URLSearchParams(location.search);
-
 const latency = Number(params.get("latency") ?? 800);
 
-// ---------- 1. el – alla delar av sidan som vi uppdaterar ----------
+// ---------- 1. DOM-referenser ----------
 
-// #3 Hitta HTML-element
 function find(selector: string): HTMLElement {
   const found = document.querySelector<HTMLElement>(selector);
   if (!found) throw new Error(`Hittar inte ${selector} i index.html`);
   return found;
 }
 
-// #4 Hitta och validera knappelement
 function findButton(selector: string): HTMLButtonElement {
   const found = document.querySelector(selector);
   if (!(found instanceof HTMLButtonElement))
@@ -40,7 +28,6 @@ function findButton(selector: string): HTMLButtonElement {
   return found;
 }
 
-// #5 Samla DOM-referenser
 const el = {
   loadButton: findButton("#load-button"),
   loadLabel: find(".load-button__label"),
@@ -60,13 +47,11 @@ const el = {
   departuresHeading: find("#departures-heading"),
 };
 
-// ---------- 2. state – allt appen vet just nu ----------
+// ---------- 2. State ----------
 
-// #6 Definiera appens state
-// state innehåller bara appens egna typer, aldrig unknown.
-// Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
 const PAGE_SIZE = 5;
 
+// State innehåller bara appens egna typer, aldrig unknown.
 const state: {
   departures: Departure[];
   sites: Site[];
@@ -85,10 +70,8 @@ const state: {
   currentPage: 0,
 };
 
-// ---------- 3. Actions – de enda funktionerna som ändrar något ----------
+// ---------- 3. Actions ----------
 
-// #7 Rendera appens innehåll
-// Ritar det som finns i state just nu.
 function render(): void {
   const activeSite = state.SavedSites.find(
     (site) => site.id === state.activeSiteId
@@ -120,10 +103,8 @@ function render(): void {
       : `Visar ${state.departures.length} avgångar.${skipped}`;
 }
 
-// #8 Definiera knappens tillstånd
 type ButtonState = "idle" | "loading" | "success" | "error";
 
-// #9 Definiera knappens texter
 const BUTTON_LABEL: Record<ButtonState, string> = {
   idle: "Ladda data",
   loading: "Laddar…",
@@ -131,16 +112,14 @@ const BUTTON_LABEL: Record<ButtonState, string> = {
   error: "Försök igen",
 };
 
-// #10 Hantera knappens tillstånd och timer
 let resetTimer: number | undefined;
 
-// TypeScript säger bara vilket läge knappen är i. style.css bestämmer hur läget ser ut.
 function setButtonState(buttonState: ButtonState): void {
   el.loadButton.dataset.state = buttonState;
   el.loadLabel.textContent = BUTTON_LABEL[buttonState];
   el.loadButton.disabled = buttonState === "loading";
 
-  // "Klart!" är ett ögonblick: tillbaka till vila efter 1,5 sekunder.
+  // Återställ knappen efter 1,5 sekunder vid lyckad hämtning.
   window.clearTimeout(resetTimer);
   if (buttonState === "success") {
     resetTimer = window.setTimeout(() => setButtonState("idle"), 1500);
@@ -155,6 +134,7 @@ function showSavedSites(): void {
   el.departuresHeading.textContent = activeSite
     ? `Avgångar från ${activeSite.name}`
     : "Avgångar";
+
   renderSavedSites(
     el.savedStops,
     state.SavedSites,
@@ -190,18 +170,12 @@ function showSavedSites(): void {
   );
 }
 
-// När appen startar läser jag in användarens sparade hållplatser.
-// void betyder att den som anropar loadSavedSites() inte får något
-// värde tillbaka. Målet är att funktionen själv ska fylla state.SavedSites.
+// Validerar sparade hållplatser innan de läggs in i state.
 function loadSavedSites(): void {
-  // "savedSites" är samma nyckel som jag använde i setItem() när jag sparade listan.
-  // getItem() returnerar JSON-texten som finns under nyckeln.
-  // Om nyckeln saknas får jag null. Jag sparar resultatet i stored.
-
   try {
     const stored = localStorage.getItem("savedSites");
     if (stored === null) return;
-    //parse = tolka
+
     const data: unknown = JSON.parse(stored);
 
     const parsed = parseSavedSites(data);
@@ -215,35 +189,29 @@ function loadSavedSites(): void {
   }
 }
 
-// Vid appstart läser jag först det som finns sparat i webbläsaren.
+// Läs sparade och sökbara hållplatser vid appstart.
 loadSavedSites();
-
 showSavedSites();
-
-// Sedan börjar jag hämta alla hållplatser som användaren kan söka bland.
-// void visar att jag låter hämtningen fortsätta utan att vänta på resultatet här.
 void loadSites();
 
 async function loadSites(): Promise<void> {
   setButtonState("loading");
 
   try {
-    const sitesData = await fetchJson("/data/sites.json", 0); //hämtar vilka rader som får följa med (id, name)
-    const sites = parseSites(sitesData); //hämtar alla hållplatser i en array
+    const sitesData = await fetchJson("/data/sites.json", 0);
+    const sites = parseSites(sitesData);
     state.sites = sites;
 
     render();
     setButtonState("success");
   } catch (error) {
-    // Det som kastas är också unknown.
     const message = error instanceof Error ? error.message : String(error);
     setButtonState("error");
     el.status.textContent = `Kunde inte ladda data (${message}).`;
   }
 }
 
-// #11 Hämta, validera och rendera data
-// Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
+// Hämtar, validerar, filtrerar och renderar avgångar.
 async function load(): Promise<void> {
   setButtonState("loading");
   el.status.textContent = "Hämtar avgångar…";
@@ -261,17 +229,18 @@ async function load(): Promise<void> {
   try {
     const siteId = selectedId ?? params.get("site") ?? "1002";
     const url = urlFor(params.get("source"), String(siteId));
-    const data = await fetchJson(url, latency); // utifrån: unknown
+    const data = await fetchJson(url, latency);
 
-    // Har användaren bytt hållplats medan vi väntade?
+    // Ignorera svaret om användaren har bytt hållplats under hämtningen.
     if (state.activeSiteId !== selectedId) return;
 
-    const parsed = parseList(data); // gränsen: unknown in, appens typer ut
+    const parsed = parseList(data);
     const now = Date.now();
     const thirtyMinutes = 30 * 60_000;
 
     state.departures = parsed.items
       .filter((departure) => {
+        // Inställda avgångar visas även när avgångstiden saknas.
         if (departure.status.kind === "cancelled") return true;
         if (departure.expected === null) return false;
 
@@ -280,6 +249,7 @@ async function load(): Promise<void> {
         return timeUntilDeparture >= 0 && timeUntilDeparture <= thirtyMinutes;
       })
       .sort((a, b) => (a.expected ?? 0) - (b.expected ?? 0));
+
     state.skipped = parsed.skipped;
     state.currentPage = 0;
 
@@ -287,7 +257,7 @@ async function load(): Promise<void> {
     setButtonState("success");
   } catch (error) {
     if (state.activeSiteId !== selectedId) return;
-    // Det som kastas är också unknown.
+
     const message = error instanceof Error ? error.message : String(error);
     setButtonState("error");
     el.status.textContent =
@@ -297,7 +267,8 @@ async function load(): Promise<void> {
   }
 }
 
-// ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
+// ---------- 4. Event listeners ----------
+
 el.search.addEventListener("input", (event) => {
   if (!(event.target instanceof HTMLInputElement)) return;
 
@@ -315,13 +286,13 @@ el.search.addEventListener("input", (event) => {
       return site.name.toLocaleLowerCase().includes(query);
     })
     .slice(0, 3);
+
   renderSearchResults(el.searchResults, matches, (site) => {
     state.selectedSite = site;
     el.saveButton.disabled = false;
   });
 });
 
-// #12 Lyssna på användarens klick
 el.loadButton.addEventListener("click", () => void load());
 
 el.prevPage.addEventListener("click", () => {
@@ -346,15 +317,10 @@ el.stopForm.addEventListener("submit", (event) => {
   if (!state.selectedSite) return;
   if (!(el.minutes instanceof HTMLSelectElement)) return;
 
-  // Minutväljaren ger mig text, så jag använder Number() för att
-  // omvandla till ett tal som jag kan räkna med.
   const minutes = Number(el.minutes.value);
 
   if (minutes <= 0 || !Number.isInteger(minutes)) return;
 
-  // Jag skapar ett nytt objekt för den sparade hållplatsen.
-  // ...state.selectedSite kopierar hållplatsens id och namn.
-  // walkingMinutes får gångtiden som jag precis har validerat.
   const savedSite: SavedSites = {
     ...state.selectedSite,
     walkingMinutes: minutes,
@@ -363,6 +329,7 @@ el.stopForm.addEventListener("submit", (event) => {
   const alreadySaved = state.SavedSites.some(
     (site) => site.id === savedSite.id
   );
+
   if (alreadySaved) {
     el.stopError.textContent = `${savedSite.name} är redan sparad.`;
     return;
@@ -380,52 +347,4 @@ el.stopForm.addEventListener("submit", (event) => {
   } catch {
     el.stopError.textContent = "Kunde inte spara hållplatsen.";
   }
-
-  console.log(state.SavedSites);
-  console.log(savedSite);
 });
-
-// ========================================
-// ---------- Funktionernas ansvar ----------
-// find()           = Hittar ett HTML-element.
-// findButton()     = Hittar och validerar ett knappelement.
-// render()         = Uppdaterar gränssnittet utifrån state.
-// setButtonState() = Ändrar knappens tillstånd.
-// load()           = Hämtar, validerar och renderar data.
-
-// ---------- Begrepp & syntax ----------
-// el                = Referenser till HTML-element.
-// DOM               = Webbsidans struktur.
-// state             = Appens aktuella data och tillstånd.
-// action            = Funktion som hanterar en förändring.
-// wiring            = Kopplar händelser till funktioner.
-// selector          = Anger vilket HTML-element jag söker.
-// ??                = Reservvärde vid null eller undefined.
-// instanceof        = Kontrollerar om något är en instans av en klass.
-// HTMLElement       = Typ för ett HTML-element.
-// HTMLButtonElement = Typ för ett HTML-knappelement.
-// <T>               = Typparameter inom generics.
-// Record<K, V>      = Utility type för nycklar och värden.
-// Inline type       = Typ som definieras direkt där den används.
-// |                 = Union type, flera möjliga typer.
-// ? :               = Ternary operator, kortare if/else.
-// dataset           = Läser och ändrar HTML-elementets data-attribut.
-// textContent       = Läser eller ändrar elementets text.
-// disabled          = Avgör om en knapp är inaktiverad.
-// try/catch         = Hanterar fel.
-// setTimeout        = Kör en funktion efter en väntetid.
-// clearTimeout      = Avbryter en timer.
-// addEventListener  = Lyssnar efter en händelse.
-// callback          = Funktion som skickas till en annan funktion.
-// void              = Funktionen returnerar inget användbart värde.
-// Promise<void>     = Ett Promise utan användbart resultatvärde.
-// async             = Funktionen returnerar alltid ett Promise.
-// await             = Väntar utan att blockera resten av appen.
-// undefined         = Ett värde saknas eller har inte tilldelats.
-// URLSearchParams   = Läser och hanterar parametrar i en URL.
-// .get()            = Hämtar en URL-parameters värde eller null.
-// Number()          = Omvandlar ett värde till ett tal.
-// querySelector()   = Hämtar första matchande elementet från DOM.
-// () =>             = Arrow function utan parametrar.
-// ${}               = Infogar ett uttryck i en template literal.
-// ========================================

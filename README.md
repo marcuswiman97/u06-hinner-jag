@@ -1,10 +1,12 @@
-# Hinner jag?
+# Metro | Hinner jag?
 
 ## Om appen
 
 En pendlarapp byggd i TypeScript utan ramverk som hämtar avgångar från SL och räknar ut om jag hinner med utifrån min gångtid till hållplatsen.
 
-**Publicerad app:** Länk kommer snart
+Användaren kan söka efter hållplatser, spara dem med individuell gångtid och se om man hinner, behöver springa eller missar en avgång. Sparade hållplatser finns kvar även när sidan laddas om.
+
+**Publicerad app:** [Metro | Hinner jag?](https://u06-hinner-jag.netlify.app)
 
 **Kör lokalt:**
 
@@ -15,186 +17,109 @@ npm run dev
 
 ## Plan
 
-1. **Inspektera API-svaret och skapa egna typer** – Hämta avgångar med `?source=sl` och definiera typer i `src/types.ts`.
-2. **Uppdatera gränsen i `src/parse.ts`** – Kontrollera datan från SL och översätta den till appens egna typer.
-3. **Visa avgångar på sidan** – Rita ut linje, destination, tid och eventuella förseningar i `src/render.ts`.
-4. **Söka och spara hållplatser** – Kunna söka hållplatser via `sites.json` och spara hållplats + gångtid i `localStorage`.
-5. **Räkna ut om jag hinner** – Jämföra avgångstid, nuvarande tid och gångtid för att visa Hinner, Spring eller Missar.
-6. **Publicera appen** – Lägga ut sidan på nätet.
+### Ursprunglig plan
+
+1. **Inspektera API-svaret och skapa egna typer:** Hämta avgångar med `?source=sl` och definiera typer i `src/types.ts`.
+2. **Uppdatera gränsen i `src/parse.ts`:** Kontrollera datan från SL och översätta den till appens egna typer.
+3. **Visa avgångar på sidan:** Rita ut linje, destination, tid och eventuella förseningar i `src/render.ts`.
+4. **Söka och spara hållplatser samt beräkna om jag hinner:** Söka hållplatser via `sites.json`, spara hållplats och gångtid i `localStorage` och beräkna om användaren hinner med avgången.
+5. **Publicera appen:** Lägga ut sidan på nätet.
+
+### Vad som förändrades
+
+Jag följde i stort sett min ursprungliga plan. I början hade jag svårt att sätta mig in i hela uppgiften, så jag tog hjälp av AI för att bryta ner mina issues i mindre delmål och göra arbetet mer hanterbart.
+
+I och med att jag har en bakgrund inom UX ville jag också göra appen mer användbar. Jag lade därför extra tid på designen, hur många avgångar som visas samtidigt och en länk till Google Maps för att hjälpa användaren uppskatta sin gångtid. Google Maps-länken är i nuläget begränsad till Odenplan.
 
 ## Typerna i min app
 
 ### Datans väg
 
-Kommer snart.
+`main.ts` är den fil som kopplar ihop appens olika delar. I `api.ts` hämtas data från SL:s API med `async/await` och returneras som `unknown`. I `types.ts` har jag definierat appens egna typer som TypeScript använder vid typkontrollen. I `parse.ts` kontrolleras och omvandlas den externa datan vid runtime så att den passar mina egna typer. Ett exempel är hur SL:s `scheduled`, `expected` och `state` omvandlas till min egen `DepartureStatus`, vilket gör det enklare att hantera olika statusar i appen. Genom `parseList` och `parseItem` kan jag hoppa över enskilda ogiltiga avgångar utan att hela listan behöver förstöras. I `main.ts` hanteras sedan state, filtrering och anrop till rendering. I `render.ts` används gångtidsberäkningen från `logic.ts` och DOM-element skapas för att visa resultatet för användaren.
 
 ### De sju delarna
 
-Kommer snart.
+#### 1. Egna typer
+
+Jag har valt att använda `type` genomgående i projektet för att hålla det konsekvent. Både `type` och `interface` kan användas för att beskriva objekt, men `type` kan även användas för att definiera unions och intersections. En skillnad är att `interface` stödjer declaration merging, vilket innebär att flera deklarationer med samma namn kan slås ihop.
+
+[Kod: types.ts](src/types.ts)
+
+#### 2. Discriminated union
+
+Jag använder en discriminated union i `DepartureStatus` för att skilja mellan avgångar som är i tid, försenade eller inställda. Egenskapen `kind` avgör vilken status avgången har, och det är endast försenade avgångar som innehåller `minutes`. I `render.ts` använder jag en `switch` tillsammans med `assertNever` för att säkerställa att alla alternativ hanteras.
+
+[Kod: types.ts](src/types.ts)  
+[Kod: parse.ts](src/parse.ts)  
+[Kod: render.ts](src/render.ts)
+
+#### 3. Type guards
+
+I `parse.ts` använder jag egna type guards för att kontrollera data som kommer in som `unknown`. Ett exempel är `isSite`, som kontrollerar att värdet innehåller ett giltigt `id` och `name`. Genom `value is Site` får TypeScript information om vilken typ värdet har om funktionen returnerar `true`. I `isSavedSite` återanvänder jag samma kontroll och kontrollerar även `walkingMinutes`.
+
+[Kod: parse.ts](src/parse.ts)
+
+#### 4. Import type
+
+Jag använder `import type` när jag importerar mina egna typer från `types.ts`. Det gör det tydligt att jag importerar en typ och inte en funktion eller ett värde som används vid runtime. Typimporterna försvinner när TypeScript omvandlas till JavaScript.
+
+[Kod: parse.ts](src/parse.ts)  
+[Kod: main.ts](src/main.ts)
+
+#### 5. Intersection
+
+Jag använder en intersection i `SavedSites` för att återanvända typen `Site` och lägga till `walkingMinutes`. På så sätt behöver jag inte definiera `id` och `name` på nytt. Det gör också koden enklare att underhålla om jag skulle behöva ändra typen `Site` i framtiden.
+
+[Kod: types.ts](src/types.ts)
+
+#### 6. Generics
+
+Jag använder den generiska typen `ParsedList<T>` för att återanvända samma struktur för olika typer av listor. Egenskapen `items` är en array av den typ som skickas in som `T`, medan `skipped` håller reda på antalet ogiltiga objekt. Jag använder `ParsedList<Departure>` och `ParsedList<SavedSites>` istället för att skapa två separata typer med samma struktur.
+
+[Kod: types.ts](src/types.ts)  
+[Kod: parse.ts](src/parse.ts)
+
+#### 7. Utility types
+
+Jag använder `Readonly` i typen `Site` för att TypeScript ska säga ifrån om jag försöker ändra hållplatsens `id` eller `name`. Det är en kontroll som sker vid typkontrollen och inte vid runtime. Jag använder även `Record<string, string>` i `render.ts` för att koppla olika tunnelbanelinjer till sina respektive färger. Linjenumren är objektets nycklar och färgerna är dess värden, där båda har typen `string`.
+
+[Kod: types.ts](src/types.ts)  
+[Kod: render.ts](src/render.ts)
 
 ### tsconfig.json
 
-Kommer snart.
+Inställningarna i `tsconfig.json` fanns redan i startrepot. Under arbetets gång har jag börjat förstå mer om hur de påverkar min kod.
+
+- **`strict`:** Aktiverar striktare typkontroll och hjälper mig att upptäcka typfel, exempelvis när ett värde kan vara `null` eller `undefined`.
+- **`noUnusedParameters`:** Gör att TypeScript säger till om jag har en parameter i en funktion som inte används.
+- **`verbatimModuleSyntax`:** Gör skillnaden mellan typimporter och vanliga importer tydlig. Importer med `import type` tas bort när koden omvandlas till JavaScript, medan vanliga importer behålls.
+
+[Kod: tsconfig.json](tsconfig.json)
 
 ## Reflektion
 
-- **Bugg som TypeScript hittade:** Kommer snart.
-- **Bugg jag hittade med DevTools:** Kommer snart.
-- **Vad jag skulle göra annorlunda nästa gång:** Kommer snart.
+### Bugg som TypeScript hittade
 
-# U06 – startrepo
+Ett exempel var när jag arbetade med gångtiden och skulle få `walkingMinutes` att fungera tillsammans med de olika funktionerna. Jag fick felkoden TS2304 eftersom TypeScript inte hittade variabeln i funktionens scope, och TS6133 eftersom en parameter var deklarerad men inte användes. För att lösa det behövde jag förstå var värdet fanns och hur det skulle skickas vidare mellan funktionerna.
 
-Startpunkten för den individuella uppgiften u06: en egen app i TypeScript utan ramverk.
+Något jag upplevde flera gånger under projektet var att en ändring kunde skapa en kedjereaktion mellan `main.ts`, `types.ts`, `parse.ts` och `render.ts`. I början tyckte jag att TypeScript innebar mycket extra kod, framför allt kring funktioner, parametrar och returtyper.
 
-**Uppgiften står i [docs/uppgift.md](docs/uppgift.md). Läs den först.**
+Under projektets gång har jag börjat förstå hur typerna hjälper mig att upptäcka problem innan programmet körs.
 
-> Den här README:n beskriver startrepot. När du har kommit igång skriver du om den till din egen. Uppgiften säger vad den ska innehålla.
+### Bugg jag hittade med DevTools
 
-## Kom igång
+När jag arbetade med att byta mellan sparade hållplatser behövde jag felsöka kopplingen mellan den valda hållplatsen och API-anropet. Genom Network-fliken i DevTools kunde jag kontrollera Request URL och se vilket hållplats-ID som skickades till SL:s API. Jag använde även Preview och Headers för att undersöka anropet och svaret.
 
-1. Tryck på **Use this template** här på GitHub och skapa ett eget repo. Du får en kopia med en egen och tom historik.
-2. Klona ditt repo och kör:
+Jag arbetade sedan med att koppla API-anropet till den aktiva hållplatsen och säkerställa att ett tidigare API-svar inte skriver över avgångarna för en nyvald hållplats.
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+Tidigare har jag främst känt mig bekväm med Console, men under det här projektet har jag även fått en bättre förståelse för Network och Application. Framför allt har det varit lärorikt att undersöka och ändra data i `localStorage`, eftersom jag inte arbetat lika mycket med det i tidigare gruppuppgifter.
 
-3. Öppna adressen som skrivs ut och tryck på knappen. Du ser en lista med titlar.
+### Vad jag skulle göra annorlunda nästa gång
 
-| Kommando        | Vad det gör                                                                    |
-| --------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`   | Startar appen med Vite.                                                        |
-| `npm run check` | Kör typkontrollen (`tsc`) och ESLint. Ska gå igenom utan fel när du lämnar in. |
-| `npm run build` | Bygger appen till `dist/`. Det är den mappen du publicerar.                    |
+Det största problemet i början var att uppgiften kändes överväldigande när jag inte hade delat upp den i mindre delar. När jag började arbeta med issues blev det lättare att fokusera på en sak i taget.
 
-## Vad du har fått
+Nästa gång skulle jag skapa issues och mindre delmål tidigare. Jag skulle också försöka fördela arbetet över fler dagar för att undvika tidspressen som uppstod mot slutet, då vi även hade en gruppuppgift parallellt.
 
-Det här är Händer i veckan från workshopen i vecka 44, flyttad till Vite och TypeScript. Ordningen i `main.ts` är densamma: `el`, `state`, actions och wiring. Knappen har sina lägen och datan hämtas.
+En annan reflektion är hur jag ska balansera min UX-bakgrund med utvecklingsarbetet. När jag arbetar själv ser jag det som en fördel att kunna tänka på både design och utveckling. I ett större projekt behöver jag däremot kunna hålla mig till uppgiftens omfattning och prioritera bort vissa idéer, även om jag själv tycker att de skulle förbättra produkten.
 
-Resten är borttaget, för det är din uppgift. Kvar finns ett enda litet exempel som går hela vägen från datan till sidan: appen hämtar evenemangen, tar med id och titel, och ritar titlarna som en lista.
-
-Exemplet är smalt med flit. Det visar vägen, och du bygger resten.
-
-## Så hänger det ihop
-
-Typerna håller ihop appen. Datan går en väg, och den passerar gränsen en gång:
-
-```
-utifrån                    gränsen                    appen
-fetch, localStorage   →    parse.ts              →    main.ts och dina egna moduler
-unknown                    kontrollerar               litar på typerna i types.ts
-                           och översätter
-```
-
-**Utifrån** vet ingen vad datan innehåller. Typen är `unknown`.
-
-**Gränsen** kontrollerar datan och bygger om den till appens egna typer.
-
-**Appen** innanför gränsen använder bara typerna i `types.ts`. Den kontrollerar ingenting en gång till.
-
-### Följ exemplet
-
-Exemplet går genom fem filer. Läs dem i den här ordningen, och följ typen `ListItem` hela vägen:
-
-| Steg | Fil             | Vad som händer                                                                           |
-| ---- | --------------- | ---------------------------------------------------------------------------------------- |
-| 1    | `src/api.ts`    | Hämtar datan och lämnar tillbaka `unknown`.                                              |
-| 2    | `src/parse.ts`  | Gränsen. Kontrollerar datan och bygger en `ListItem` av varje rad som går att använda.   |
-| 3    | `src/types.ts`  | Här står `ListItem`: ett id och en titel. Här står också frågor att börja med.           |
-| 4    | `src/main.ts`   | `load()` gör hela vägen på tre rader och sparar resultatet i `state`.                    |
-| 5    | `src/render.ts` | Ritar listan av `ListItem`. Den kontrollerar ingenting, för gränsen har redan gjort det. |
-
-Prova sedan att lägga till ett fält i `ListItem`, till exempel `place`, och kör `npm run check`. Kompilatorn pekar på gränsen, för där byggs raden. Rätta felet, och rita fältet i `render.ts`. Så arbetar du genom hela uppgiften.
-
-### Övriga filer
-
-| Fil                | Vad den är till för                                   |
-| ------------------ | ----------------------------------------------------- |
-| `src/style.css`    | Layout och färger från workshopen.                    |
-| `index.html`       | Sidan.                                                |
-| `public/data/`     | Datan som följer med: evenemang och SL:s hållplatser. |
-| `tsconfig.json`    | Inställningarna för TypeScript. `strict` är påslaget. |
-| `eslint.config.js` | ESLint för TypeScript.                                |
-| `docs/uppgift.md`  | Uppgiften.                                            |
-
-Du får ändra, flytta och ta bort allt, även exemplet. Det som redan står i startrepot räknas inte när uppgiften bedöms, så typerna, kontrollerna och det generiska ska vara dina egna.
-
-## Datan
-
-### Min vecka: evenemang
-
-`/data/events.json` innehåller `{ "events": [...] }`. Ett evenemang ser ut så här:
-
-```json
-{
-  "id": 3,
-  "title": "Jazzkväll med husbandet",
-  "category": "Musik",
-  "start": "2027-01-11T20:00",
-  "end": "2027-01-11T22:30",
-  "place": "Fasching",
-  "price": 180,
-  "soldOut": false
-}
-```
-
-| Fält       | Bra att veta                                  |
-| ---------- | --------------------------------------------- |
-| `category` | En av `Musik`, `Mat`, `Sport` eller `Kultur`. |
-| `price`    | Pris i kronor. `0` betyder gratis.            |
-| `end`      | `null` för evenemang utan sluttid.            |
-
-### Hinner jag?: avgångar från SL
-
-SL svarar utan nyckel på den här adressen:
-
-```
-https://transport.integration.sl.se/v1/sites/{id}/departures
-```
-
-Svaret innehåller `departures` och `stop_deviations`. En avgång har bland annat `destination`, `scheduled`, `expected`, `state`, `display` och `line`, som i sin tur har `designation` och `transport_mode`.
-
-Titta på svaret i Network-fliken i DevTools innan du skriver dina typer, och läs om [SL Transport hos Trafiklab](https://www.trafiklab.se/api/our-apis/sl/transport/). Ta bara med de fält du använder.
-
-`/data/sites.json` är en lista med alla hållplatser, så att användaren kan söka på namn:
-
-```json
-{ "id": 1002, "name": "Centralen" }
-```
-
-## Testa olika lägen
-
-Lägg till i adressfältet. Lägena kan kombineras, till exempel `?source=sl&latency=0`.
-
-| Adress                 | Vad händer                                                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                    | Laddar `events.json`, med 800 ms låtsad väntan.                                                                                                                    |
-| `?source=trasig`       | Laddar evenemang där flera är trasiga. Exemplet hoppar över tre av nio och säger det. Vad gör din kontroll?                                                        |
-| `?source=sl`           | Hämtar riktiga avgångar från SL, för hållplats 1002. Exemplets gräns säger nej, för den känner bara igen evenemang. Väljer du Hinner jag? är det ditt första steg. |
-| `?source=sl&site=9192` | Samma, men för en annan hållplats. Id:n finns i `sites.json`.                                                                                                      |
-| `?source=broken`       | Hämtar en fil som inte finns, så att du kan testa felläget.                                                                                                        |
-| `?latency=3000`        | Väntar 3 sekunder, så att du hinner se laddningsläget.                                                                                                             |
-
-## Färdig CSS
-
-`style.css` har redan utseendet för listan. Kortet passar lika bra för en avgång som för ett evenemang:
-
-```html
-<li class="event" data-category="Musik" data-sold-out="false" style="--i: 0">
-  <div class="event__date">
-    <span class="event__day">Mån 11 jan</span>
-    <span class="event__time">20:00</span>
-  </div>
-  <div class="event__body">
-    <h2 class="event__title">Jazzkväll med husbandet</h2>
-    <p class="event__place">Fasching</p>
-  </div>
-  <div class="event__meta">
-    <span class="event__category">Musik</span>
-    <span class="event__price">180 kr</span>
-  </div>
-</li>
-```
-
-Det finns också `.filters` för ett filterformulär och `.events__empty` för en tom lista.
+Det här är mitt första individuella projekt där jag har arbetat med TypeScript från planering till en färdig och publicerad app. Framför allt har jag fått en bättre förståelse för hur ett TypeScript-projekt byggs upp, hur de olika filerna samspelar och hur typerna hjälper mig genom utvecklingsprocessen.
